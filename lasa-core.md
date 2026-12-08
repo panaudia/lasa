@@ -134,11 +134,6 @@ the connection's binding MUST be rejected. [C-3.1-2]
 > beyond the owner to the `admin` and `producer` roles. Deployments
 > should surface this fact to users.*
 
-> *Note: a companion document, `lasa-diagnostics.md`, defines optional
-> diagnostic tracks named `debug` on the client namespaces. They are
-> not part of the core, and a conforming Space or client need not
-> offer them.*
-
 ### 3.2 Sink lifecycle
 
 Sink formats are independent tracks, and while the entity lives
@@ -230,7 +225,8 @@ participants, base profile §6). [C-4.2-7] Its remaining fields are
 optional. The schema deliberately spans both layers. `id`, `attrs`,
 `initial-pose` and the two declarations below are core. `name`,
 `priority`, `heard-in`/`hears`, `frame`, `dof` and `render` are
-base-profile vocabulary whose semantics live in the profile (§6). One
+base-profile vocabulary whose semantics live in the profile (base
+profile §6). One
 schema carries both because the base profile is not optional (§1.1).
 
 **Quality and redundancy declarations.** An entity definition MAY carry
@@ -294,7 +290,7 @@ declaration, and a client SHOULD NOT declare it for them. [C-4.2-14]
 > in state because it costs the space nothing the per-entity
 > declarations did not already authorise, the latency it adds is
 > paid by the declaring client, and the buffer must be provisioned
-> before the first packet (`plan/lockstep.md`).*
+> before the first packet (`lasa-planning/plan/lockstep.md`).*
 
 ### 4.3 Tickets
 
@@ -534,7 +530,7 @@ emission cadence is on stream start and on the order of once per second.
 reconnect. [C-5.1-16] These timestamps are informational: they exist
 for measurement and diagnostics (one-way delay, path analysis, the
 arrival records), and they play no part in playout. A receiver MUST
-NOT use them to schedule, align or drop audio; playout is governed by
+NOT use them to schedule, align or drop audio. Playout is governed by
 the jitter buffer on fill alone, and no shared clock or presentation
 timestamp exists in this design. [C-5.1-17]
 
@@ -929,7 +925,7 @@ The values below are normative. [C-9-1]
 |---|---|
 | Connection Config SETUP parameter key | `0x1A5A1` |
 | State subscribe SUBSCRIBE parameter key | `0x1A5A3` |
-| Session error codes | `0x1A5A00`–`0x1A5A08` (§4.6, with `0x1A5A03` retired and never reused) |
+| Session error codes | `0x1A5A00`–`0x1A5A0A` (§4.6, with `0x1A5A03` retired and never reused) |
 | Max state key length | 512 bytes |
 | Max state value length | 65 536 bytes |
 | Max ops per group | server constant (§6.1), reference implementation default 64 |

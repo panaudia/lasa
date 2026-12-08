@@ -209,7 +209,7 @@ connection and gates admission until expiry. [P-5-3] [P-5-4] A value of
 unix-seconds timestamp. [P-5-2] A kick is a block with a short expiry.
 Enforcement is the server acting as profile consumer. At admission the
 check runs after ticket verification and before entity admission
-(`lasa-core.md` §4.6, code `0x1A5A06`).
+(`lasa-core.md` §4.4, and §4.6 for the code, `0x1A5A06`).
 
 Admin is unblockable. A connection whose ticket bears `admin` is immune
 to every block, `client.blocked` entries and role blocks alike,
@@ -341,9 +341,10 @@ is ignored and the entity's pose is its initial-pose. Presence reflects
 the enforced pose, never the sent one. [P-6-12]
 
 **Initial pose** (config, not a state key). An entity definition's
-`initial-pose` (`lasa-core.md` §4.2, coordinate conventions per §5.1)
-positions the entity at join. Its pose is the initial-pose until the
-first accepted packet pose supersedes it, and it remains so for `dof` 0.
+`initial-pose` (`lasa-core.md` §4.2, coordinate conventions per its
+§5.1) positions the entity at join. Its pose is the initial-pose until
+the first accepted packet pose supersedes it, and it remains so for
+`dof` 0.
 The value is consumed at admission and never materialized into state.
 [P-6-13] Live position is presence's to carry, and a state copy would be
 stale the moment the entity moved.

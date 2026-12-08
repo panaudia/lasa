@@ -2,8 +2,7 @@
 
 *First matrix, built by hand on 2026-09-03 as step 2 of
 `lasa-planning/plan/conformance-suite.md` §2.6. Every row is an
-assertion id carried in `lasa-core.md`, `lasa-base-profile.md` or
-`lasa-diagnostics.md`,
+assertion id carried in `lasa-core.md` or `lasa-base-profile.md`,
 and `matrix_test.go` holds this file and the spec text to the same
 id set. The test column is a mapping by test name, unverified until
 the e2e corpus is extracted (step 3). Rows the uplink observer
@@ -400,64 +399,19 @@ file together, and the test refuses the pair when they differ.*
 | P-7-1 | All entities appear on presence, head-frame ones flagged | S | W |  | conformance: TestPresence | closed |
 | P-7-2 | Loudness is post-`render.gain`, pre-attenuation, one per source | S | W |  | acoustic harness later | acoustic harness later |
 
-
-### Diagnostics §1 Conventions
-
-| Id | Assertion | Party | Obs | Debug | Tests | Triage |
-|---|---|---|---|---|---|---|
-| D-1-1 | Readers MUST ignore unknown kinds and unknown members | S, C | X |  |  | with the diagnostics implementation |
-| D-1-2 | `detail` MUST NOT be parsed for program logic | S, C | X |  |  | with the diagnostics implementation |
-| D-1-3 | Every scope is sampled on subscribe, then on change at most once per second, whole value each time | S, C | W |  |  | with the diagnostics implementation |
-| D-1-4 | A publisher SHOULD bound debug buffering, drop rather than stall, and report losses as `debug.dropped` | S, C | W |  |  | with the diagnostics implementation |
-| D-1-5 | A debug track MUST NOT alter its publisher's protocol behaviour | S, C | X |  |  | with the diagnostics implementation |
-
-### Diagnostics §2 The Space's debug track
-
-| Id | Assertion | Party | Obs | Debug | Tests | Triage |
-|---|---|---|---|---|---|---|
-| D-2-1 | A client MUST NOT depend on the debug track | C | X |  |  | with the diagnostics implementation |
-| D-2-2 | The `debug` track is subscribable by the owning connection only | S | W | subscribe.rejected(unauthorized) |  | with the diagnostics implementation |
-| D-2-3 | The debug subscribe carries no LASA SUBSCRIBE parameter | C | W |  |  | with the diagnostics implementation |
-| D-2-4 | The track has no upstream half and carries no commands | S | X |  |  | with the diagnostics implementation |
-| D-2-5 | One group per subscription instance, subgroup 0, object-ids incrementing by one, one JSON document per object | S | W |  |  | with the diagnostics implementation |
-| D-2-6 | A debug subscription joins at live with no history beyond the opening samples | S | W |  |  | with the diagnostics implementation |
-| D-2-7 | Event kinds, members and cause vocabularies are as tabled | S | W |  |  | with the diagnostics implementation |
-| D-2-8 | One `write.dropped` per dropped message, `key` present whenever known | S | W |  |  | with the diagnostics implementation |
-| D-2-9 | Sample scopes and members are as tabled, and a sample carries the whole value | S | W |  |  | with the diagnostics implementation |
-| D-2-10 | On subscribe every existing scope is sampled, `session` first, before any event | S | W |  |  | with the diagnostics implementation |
-| D-2-11 | Discard cause names are the §5.1 rules and the cursor epoch is sixteen lowercase hex characters | S | W |  |  | with the diagnostics implementation |
-| D-2-12 | The track names only the connection's own inputs and entities | S | W |  |  | with the diagnostics implementation |
-| D-2-13 | A Space offering the debug track reports resolved `heard-in` and `hears` in the `session` sample | S | W | sample session entities |  | with the diagnostics implementation |
-| D-2-14 | A Space offering the debug track counts dof-ignored poses in the ingest sample | S | W | sample entity.ingest pose-ignored |  | with the diagnostics implementation |
-
-### Diagnostics §3 The client's debug track
-
-| Id | Assertion | Party | Obs | Debug | Tests | Triage |
-|---|---|---|---|---|---|---|
-| D-3-1 | A client MAY publish the client debug track. No Space behaviour depends on it and no client obligation is satisfied by it | C | X |  |  | with the diagnostics implementation |
-| D-3-2 | The client track is subscribable by the Space only | C | W |  |  | with the diagnostics implementation |
-| D-3-3 | A client publishes nothing on the track until the Space subscribes | C | W |  |  | with the diagnostics implementation |
-| D-3-4 | One group per subscription instance, subgroup 0, object-ids incrementing by one, opening samples then live | C | W |  |  | with the diagnostics implementation |
-| D-3-5 | Client sample scopes and members are as tabled | C | W |  |  | with the diagnostics implementation |
-| D-3-6 | The store digest is SHA-256 over live entries sorted by key in the given encoding | C | W |  |  | with the diagnostics implementation |
-| D-3-7 | Client discard cause names and the cursor epoch encoding are the server track's | C | W |  |  | with the diagnostics implementation |
-| D-3-8 | `close.received` is the first event of the next subscription instance | C | W |  |  | with the diagnostics implementation |
-| D-3-9 | A client reports the close code and never acts on the reason phrase | C | W, X |  |  | with the diagnostics implementation |
-| D-3-10 | The client track narrates the publishing client's own state only | C | W |  |  | with the diagnostics implementation |
-
 ## Totals
 
 | Class | Count |
 |---|---|
-| Assertions | 247 |
-| Server party (S alone or with another) | 184 |
-| Client party (C alone or with another) | 63 |
-| Wire-observable (W) | 216 |
+| Assertions | 219 |
+| Server party (S alone or with another) | 167 |
+| Client party (C alone or with another) | 47 |
+| Wire-observable (W) | 193 |
 | Needs fixture (F) | 10 |
-| By inspection (X) | 24 |
-| Debug-corroborated | 41 |
+| By inspection (X) | 18 |
+| Debug-corroborated | 38 |
 | With a named test today | 172 |
-| With no test found by name | 75 |
+| With no test found by name | 47 |
 
 ## Triage after the polite-client pass (2026-09-03)
 
@@ -465,9 +419,8 @@ file together, and the test refuses the pair when they differ.*
 |---|---|
 | closed | 94 |
 | hostile client later | 56 |
-| with the diagnostics implementation | 29 |
 | client harness later | 19 |
-| inspection | 16 |
+| inspection | 17 |
 | raw layer later | 11 |
 | acoustic harness later | 8 |
 | fixture item later | 7 |

@@ -12,11 +12,11 @@ import (
 var idRe = regexp.MustCompile(`\[([CPD]-[0-9.]+-[0-9]+)\]`)
 
 // TestMatrixMatchesSpec holds three things: every assertion id in the
-// three spec documents appears exactly once there, every id in the spec
+// two spec documents appears exactly once there, every id in the spec
 // has a matrix row, and every matrix row has an id in the spec.
 func TestMatrixMatchesSpec(t *testing.T) {
 	spec := map[string]int{}
-	for _, f := range []string{"lasa-core.md", "lasa-base-profile.md", "lasa-diagnostics.md"} {
+	for _, f := range []string{"lasa-core.md", "lasa-base-profile.md"} {
 		b, err := os.ReadFile(filepath.Join("..", f))
 		if err != nil {
 			t.Fatal(err)
