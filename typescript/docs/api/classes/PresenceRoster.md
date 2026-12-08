@@ -4,7 +4,7 @@
 
 Defined in: [src/lasa/roster.ts:34](https://github.com/panaudia/lasa/blob/main/typescript/src/lasa/roster.ts#L34)
 
-The live roster of a space, maintained from the presence track
+The live roster of a Space, maintained from the presence track
 with the `lasa-core.md` §7 receive rules applied. Obtain one from
 [LasaClient.subscribeRoster](LasaClient.md#subscriberoster).
 

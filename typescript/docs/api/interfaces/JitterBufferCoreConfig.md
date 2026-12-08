@@ -6,7 +6,7 @@ Defined in: [src/audio/jitter-buffer-core.ts:62](https://github.com/panaudia/las
 
 Configuration for `JitterBufferCore`. All frame/latency fields are
 in **samples** (frames) — the browser knows these concretely: R = the
-128-sample worklet quantum, W = the server's 240-sample Opus frame. This
+128-sample worklet quantum, W = the Space's 240-sample Opus frame. This
 is the Go config's exact-count form (`WriterFrames`/`ReaderFrames`, added
 in TS-port phase 0 precisely because durations cannot express the
 128-sample quantum); the duration-based fields do not exist here.

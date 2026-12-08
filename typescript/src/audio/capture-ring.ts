@@ -14,7 +14,7 @@
  * Cross-thread SPSC. Producer and consumer run on different threads, so BOTH
  * cumulative positions live in shared atomic cells: the worklet stores `writePos`
  * (the release fence for its ring writes) and the worker stores `readPos` (the release
- * fence for the space it freed). Each side `Atomics.load`s the other's position with
+ * fence for the Space it freed). Each side `Atomics.load`s the other's position with
  * acquire semantics; bulk PCM is plain reads/writes — the position load/store pair
  * establishes the happens-before. Positions are cumulative (never wrap), so the fill
  * `writePos - readPos` is unambiguous in [0, capacity]; index via `(pos % cap) * nc`.

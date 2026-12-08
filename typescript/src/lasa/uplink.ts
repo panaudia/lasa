@@ -8,14 +8,14 @@
  * 1. ONE gapless seq counter (lasa-core.md §5.1: the datagram group id
  *    increments by exactly one per packet, pose-only packets included).
  *    Capture-encoder audio and main-thread pose-only publishes on the
- *    same entity used to keep separate counters; the server saw the
+ *    same entity used to keep separate counters; the Space saw the
  *    second counter's packets as late replays of the first's and
  *    dropped them.
  *
  * 2. The §5.1 uplink repeat emitter at the entity's declared offset
  *    (§4.2): with offset n, every audio-bearing packet also carries a
  *    full copy of the audio n packets earlier, so a burst of up to n
- *    lost packets is repaired exactly at the server's ingest. Policy is
+ *    lost packets is repaired exactly at the Space's ingest. Policy is
  *    always-on at the offset — the sink writer's mirror image; the
  *    declaration is both the request and the bound.
  *

@@ -3,7 +3,7 @@
  * with exactly one message — a Connection Config carried as a setup
  * parameter on CLIENT_SETUP. There is no per-subscribe authorization;
  * every legal track tuple derives from this config's client and entity
- * ids, and the server enforces the binding thereafter.
+ * ids, and the Space enforces the binding thereafter.
  */
 
 import type { Kvp } from '../transport/moq-transport.js';
@@ -13,7 +13,7 @@ export const SETUP_PARAM_CONNECTION_CONFIG = 0x1a5a1;
 
 /** An entity definition (schemata/entity.schema.json subset). */
 export interface LasaEntity {
-  /** Entity id, unique within the space. An identifier per `lasa-core.md` §2. */
+  /** Entity id, unique within the Space. An identifier per `lasa-core.md` §2. */
   id: string;
   /** Display name. */
   name: string;
@@ -31,7 +31,7 @@ export interface LasaEntity {
   dof?: 0 | 3 | 6;
   /**
    * Latency-tolerance intent for this entity's audio path, 0–2
-   * (lasa-core.md §4.2; path-scoped: the space applies it to its
+   * (lasa-core.md §4.2; path-scoped: the Space applies it to its
    * ingest buffer, the client applies it to its own playout buffer).
    * 0 = interactive (default), 1 = resilient, 2 = playback/broadcast.
    */
@@ -39,7 +39,7 @@ export interface LasaEntity {
   /**
    * Maximum redundancy offset 0–7 for this entity's path (§4.2/§5.1);
    * bounds the entity's uplink emission and requests sink-track
-   * redundancy from the space. 0 (default) = none.
+   * redundancy from the Space. 0 (default) = none.
    */
   redundancy?: number;
   'initial-pose'?: {
@@ -62,7 +62,7 @@ export interface LasaSetup {
 /** The Connection Config (schemata/connection.schema.json). */
 export interface LasaConnectionConfig {
   clientId: string;
-  /** Signed JWT ticket; omit only against a space allowing unticketed. */
+  /** Signed JWT ticket; omit only against a Space allowing unticketed. */
   ticket?: string;
   /** Ad-hoc entity definitions (unticketed, or presenter/admin tickets). */
   entities?: LasaEntity[];

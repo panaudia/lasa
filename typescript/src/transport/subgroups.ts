@@ -1,6 +1,6 @@
 /**
  * Subgroup streams (draft-16 §9): the stream-per-subgroup data path the
- * LASA state plane rides — live and catch-up lanes arrive as incoming
+ * LASA state plane rides — live and catch-up paths arrive as incoming
  * unidirectional streams, and the client's own state ops leave on one
  * it opens. NEW code beside the copied codec (not a divergence): the
  * old SDK never consumed subgroup streams.
@@ -165,7 +165,7 @@ export async function readSubgroupStream(
  * Accepts incoming unidirectional streams and fans each subgroup stream
  * out to the handler registered for its track alias. Objects for
  * unclaimed aliases are buffered (bounded) and flushed on register —
- * the server opens lanes and writes immediately after accepting a
+ * the Space opens paths and writes immediately after accepting a
  * subscribe, racing our processing of SUBSCRIBE_OK (same race the
  * datagram router buffers for).
  */
@@ -209,7 +209,7 @@ export class SubgroupRouter {
 }
 
 /**
- * An outgoing subgroup stream: the client's state-source lane. Writes
+ * An outgoing subgroup stream: the client's state-source path. Writes
  * the fork's SID+Ext header (0x15) then delta-encoded objects.
  */
 export class SubgroupWriter {

@@ -1,8 +1,8 @@
 /**
  * The LASA state sync client (lasa-core.md §6.5–§6.7): subscribes the
  * client sink 'state' track with the 0x1A5A3 subscribe parameter, feeds
- * the two subgroup lanes into the Store (subgroup 0 live, subgroup 1
- * catch-up), and re-subscribes with backoff when the server ends the
+ * the two subgroup paths into the Store (subgroup 0 live, subgroup 1
+ * catch-up), and re-subscribes with backoff when the Space ends the
  * instance (PUBLISH_DONE — too-far-behind is the native resync path).
  *
  * Mirrors Go `lasa/client.SyncState`; the store rules live in store.ts.
@@ -25,7 +25,7 @@ export interface StateSyncOptions {
 
 /**
  * Runs the state subscription loop until stop() is called. All store
- * mutation happens on a single promise chain, preserving per-lane
+ * mutation happens on a single promise chain, preserving per-path
  * arrival order.
  */
 export class StateSync {
@@ -33,7 +33,7 @@ export class StateSync {
   private currentAlias: number | null = null;
   private wakeup: (() => void) | null = null;
   private endInstance: (() => void) | null = null;
-  // Serializes store application: lane handlers are synchronous
+  // Serializes store application: path handlers are synchronous
   // callbacks but the store's apply methods are async.
   private chain: Promise<void> = Promise.resolve();
 
@@ -74,7 +74,7 @@ export class StateSync {
     }
   }
 
-  /** Ends the loop: unregisters the lane, ends the current instance, and wakes any backoff wait. */
+  /** Ends the loop: unregisters the path, ends the current instance, and wakes any backoff wait. */
   stop(): void {
     this.stopped = true;
     if (this.currentAlias !== null) {
@@ -109,7 +109,7 @@ export class StateSync {
     if (alias === undefined) throw new Error('no track alias after SUBSCRIBE_OK');
     this.log(`subscribed, id=${subId} alias=${alias}`);
 
-    // The instance ends when the server says so (PUBLISH_DONE) or we stop.
+    // The instance ends when the Space says so (PUBLISH_DONE) or we stop.
     const done = new Promise<void>((resolve) => {
       this.endInstance = resolve;
       this.session.onPublishDone(subId, (status) => {

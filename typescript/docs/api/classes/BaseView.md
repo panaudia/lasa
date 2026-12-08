@@ -117,7 +117,7 @@ clientBlock(clientId): BlockView | undefined;
 
 Defined in: [src/lasa/base.ts:470](https://github.com/panaudia/lasa/blob/main/typescript/src/lasa/base.ts#L470)
 
-The client's block, or undefined when not blocked. Expiry is not evaluated here — the server's clock decides.
+The client's block, or undefined when not blocked. Expiry is not evaluated here — the Space's clock decides.
 
 #### Parameters
 
@@ -177,7 +177,7 @@ isEntityMuted(entityId): boolean;
 
 Defined in: [src/lasa/base.ts:465](https://github.com/panaudia/lasa/blob/main/typescript/src/lasa/base.ts#L465)
 
-Whether the space has muted the entity's source (§5).
+Whether the Space has muted the entity's source (§5).
 
 #### Parameters
 

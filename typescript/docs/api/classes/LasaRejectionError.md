@@ -4,7 +4,7 @@
 
 Defined in: [src/lasa/errors.ts:71](https://github.com/panaudia/lasa/blob/main/typescript/src/lasa/errors.ts#L71)
 
-A LASA session rejection: the server deliberately closed the session
+A LASA session rejection: the Space deliberately closed the session
 with a §4.6 code. `code` is normative; `reason` is advisory.
 
 ## Extends

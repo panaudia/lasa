@@ -5,7 +5,7 @@
 Defined in: [src/lasa/state.ts:31](https://github.com/panaudia/lasa/blob/main/typescript/src/lasa/state.ts#L31)
 
 Runs the state subscription loop until stop() is called. All store
-mutation happens on a single promise chain, preserving per-lane
+mutation happens on a single promise chain, preserving per-path
 arrival order.
 
 ## Methods
@@ -50,7 +50,7 @@ stop(): void;
 
 Defined in: [src/lasa/state.ts:78](https://github.com/panaudia/lasa/blob/main/typescript/src/lasa/state.ts#L78)
 
-Ends the loop: unregisters the lane, ends the current instance, and wakes any backoff wait.
+Ends the loop: unregisters the path, ends the current instance, and wakes any backoff wait.
 
 #### Returns
 

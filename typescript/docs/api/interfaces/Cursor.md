@@ -4,7 +4,7 @@
 
 Defined in: [src/lasa/statewire.ts:259](https://github.com/panaudia/lasa/blob/main/typescript/src/lasa/statewire.ts#L259)
 
-A resume position in the space's state history (`lasa-core.md` §6.6), earned by a completed catch-up.
+A resume position in the Space's state history (`lasa-core.md` §6.6), earned by a completed catch-up.
 
 ## Properties
 

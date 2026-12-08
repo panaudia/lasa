@@ -7,7 +7,7 @@
  *
  * Everything here reduces to state ops (`lasa-core.md` §6). There is no
  * separate command channel: a "command" is a set or clear on a
- * reserved key, ordered and echoed by the server like any other write.
+ * reserved key, ordered and echoed by the Space like any other write.
  * The helpers only build keys and encode values; permission is the
  * server's, and a write the caller's roles do not allow is silently
  * dropped (§6.2), never surfaced here.
@@ -163,7 +163,7 @@ function range(name: string, v: number, lo: number, hi: number): number {
 /**
  * Converts a block expiry to the profile's wire value: 0 for forever,
  * otherwise unix seconds. A Date in the past is still sent as given —
- * the server's clock decides expiry, not ours.
+ * the Space's clock decides expiry, not ours.
  */
 function blockedValue(until: Date | undefined): number {
   if (until === undefined) return 0;
@@ -247,7 +247,7 @@ export class EntityControls {
 
 /**
  * Space-wide operations, reached as `client.space`. Each is gated by
- * role on the server (`moderator` for entity mutes and client blocks,
+ * role on the Space (`moderator` for entity mutes and client blocks,
  * `producer` for channels, rendering and role blocks — profile §2) and
  * silently dropped when the caller lacks it.
  *
@@ -278,7 +278,7 @@ export class SpaceControls {
   unblockClient(clientId: string): Promise<void> {
     return this.writer.writeState(clear(keys.clientBlocked(clientId)));
   }
-  /** A block with a short expiry — "a kick is a block with a short expiry" (§5). */
+  /** Removes a client for a short time: a block with an expiry soon after (§5). */
   kickClient(clientId: string, forMs: number): Promise<void> {
     if (!(forMs > 0)) throw new MalformedError(`kick duration must be positive, got ${forMs}`);
     return this.blockClient(clientId, new Date(Date.now() + forMs));
@@ -373,7 +373,7 @@ export class SpaceControls {
     return this.writer.writeState(priority ? set(key, true) : clear(key));
   }
 
-  /** Degrees of freedom the space enforces at ingest: 6 free, 3 turn in place, 0 fixed (`moderator`). */
+  /** Degrees of freedom the Space enforces at ingest: 6 free, 3 turn in place, 0 fixed (`moderator`). */
   setDof(entityId: string, dof: 0 | 3 | 6): Promise<void> {
     if (dof !== 0 && dof !== 3 && dof !== 6) throw new MalformedError(`dof must be 0, 3 or 6, got ${dof}`);
     return this.writer.writeState(dof === 6 ? clear(keys.dof(entityId)) : set(keys.dof(entityId), dof));
@@ -461,12 +461,12 @@ export class BaseView {
     return v;
   }
 
-  /** Whether the space has muted the entity's source (§5). */
+  /** Whether the Space has muted the entity's source (§5). */
   isEntityMuted(entityId: string): boolean {
     return decodeValue(this.store.get(keys.spaceEntityMuted(entityId))) === true;
   }
 
-  /** The client's block, or undefined when not blocked. Expiry is not evaluated here — the server's clock decides. */
+  /** The client's block, or undefined when not blocked. Expiry is not evaluated here — the Space's clock decides. */
   clientBlock(clientId: string): BlockView | undefined {
     return blockView(clientId, decodeValue(this.store.get(keys.clientBlocked(clientId))));
   }

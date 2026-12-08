@@ -26,7 +26,7 @@ export interface SetOp {
   kind: 'set';
   key: string;
   value: Uint8Array;
-  /** Server-assigned; meaningful downstream only. */
+  /** Assigned by the Space; meaningful downstream only. */
   seq: bigint;
 }
 export interface ClearOp {
@@ -50,7 +50,7 @@ export interface BeginMsg {
 export type StateMessage = SetOp | ClearOp | GroupOp | FrontierMsg | BeginMsg;
 
 /**
- * What a client writes: the same ops without the server-assigned seq
+ * What a client writes: the same ops without the Space-assigned seq
  * (the upstream layout never encodes it). A downstream StateMessage is
  * assignable here, so decoded messages can be re-published unchanged.
  */
@@ -255,7 +255,7 @@ function parseOne(
 
 // --- subscribe params ------------------------------------------------------
 
-/** A resume position in the space's state history (`lasa-core.md` §6.6), earned by a completed catch-up. */
+/** A resume position in the Space's state history (`lasa-core.md` §6.6), earned by a completed catch-up. */
 export interface Cursor {
   epoch: Uint8Array; // EPOCH_SIZE
   seq: bigint;

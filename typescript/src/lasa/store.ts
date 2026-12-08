@@ -105,7 +105,7 @@ export class Store {
   }
 
   /**
-   * Applies one live-lane message. Live ops apply immediately under
+   * Applies one live-path message. Live ops apply immediately under
    * per-key dedup; during the catch-up window every live clear —
    * including for keys not held — is recorded as a transient tombstone
    * so a late catch-up chunk cannot resurrect it (lasa-core.md §6.5).
@@ -146,7 +146,7 @@ export class Store {
   }
 
   /**
-   * Applies one catch-up-lane message: Begin opens the window, entries
+   * Applies one catch-up-path message: Begin opens the window, entries
    * stream lazily, and the closing Frontier finalizes — running the
    * snapshot deletion rule, dropping the transient records, and earning
    * the cursor (invariant F7).

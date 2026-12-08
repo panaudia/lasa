@@ -1,6 +1,6 @@
 # Presence
 
-A space publishes one presence track carrying the pose and loudness
+A Space publishes one presence track carrying the pose and loudness
 of every live entity, at a modest rate, as a game engine would. The
 client applies the receive rules and maintains a roster.
 

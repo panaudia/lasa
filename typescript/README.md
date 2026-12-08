@@ -1,9 +1,9 @@
 # @panaudia/lasa-client
 
 The TypeScript client for LASA, live spatial audio over Media over
-QUIC. It runs in the browser and speaks to a LASA space over
+QUIC. It runs in the browser and speaks to a LASA Space over
 WebTransport: it publishes object audio with pose, plays rendered
-sinks, follows the presence feed, and synchronises the space's
+sinks, follows the presence feed, and synchronises the Space's
 distributed state store.
 
 The protocol lives one directory up, in `lasa-core.md` and

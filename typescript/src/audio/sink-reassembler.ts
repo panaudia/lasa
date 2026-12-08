@@ -9,11 +9,11 @@
  *
  * - Pass-through while the stream is in order — no copies, no added
  *   latency on the happy path.
- * - On a group-id gap: hold successors; a later packet whose redundant
+ * - On a group id gap: hold successors; a later packet whose redundant
  *   copy reaches back into the gap repairs it, and repaired frames
  *   flush in order.
  * - Give-up is id-denominated (arrival-driven, wall-clock-free): frame
- *   g is dead once a packet with group-id ≥ g + lag + 2 has arrived
+ *   g is dead once a packet with group id ≥ g + lag + 2 has arrived
  *   while g is unresolved. At give-up the frame is CONCEALED — released
  *   with null audio, which the caller must turn into a zero-content
  *   frame at the frame's position (finding F5, jitter-v4 design §14: a
@@ -74,7 +74,7 @@ export class SinkReassembler {
   }
 
   /**
-   * Accepts the packet with MoQ group-id seq, its primary audio payload,
+   * Accepts the packet with MoQ group id seq, its primary audio payload,
    * and its redundant copy (redOffset 0 / redAudio null when absent).
    * Returns the frames released in order; the array is reused and valid
    * until the next push. Held payloads are copied (the caller's buffer

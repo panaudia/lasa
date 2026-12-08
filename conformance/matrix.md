@@ -183,7 +183,7 @@ file together, and the test refuses the pair when they differ.*
 |---|---|---|---|---|---|
 | C-5.2-1 | A reconnect on the uplink is a new track instance and group ids restart at 0 | C | W | conformance: TestUplinkObserver | closed |
 | C-5.2-2 | Sink ids start at 0 when rendering starts and run across subscriber churn. A joining subscription attaches at the current id | S | W | conformance: TestSinkIdsAcrossChurn | closed |
-| C-5.2-3 | All per-track receiver state is scoped to the (session, track) instance and resets with it | C, S | W |  | client harness later |
+| C-5.2-3 | All receiver state for a track belongs to one subscription to it and is reset with that subscription, never carried to the next | C, S | W |  | client harness later |
 | C-5.2-4 | On a lockstep connection every member emits at every frame (flags `0x00` when it has nothing), the counters never diverge, and all restart at 0 together | C | W | conformance: TestUplinkLockstep | closed |
 
 ### Core §5.3

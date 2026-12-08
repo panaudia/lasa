@@ -5,7 +5,7 @@
 Defined in: [src/lasa/base.ts:258](https://github.com/panaudia/lasa/blob/main/typescript/src/lasa/base.ts#L258)
 
 Space-wide operations, reached as `client.space`. Each is gated by
-role on the server (`moderator` for entity mutes and client blocks,
+role on the Space (`moderator` for entity mutes and client blocks,
 `producer` for channels, rendering and role blocks — profile §2) and
 silently dropped when the caller lacks it.
 
@@ -136,7 +136,7 @@ kickClient(clientId, forMs): Promise<void>;
 
 Defined in: [src/lasa/base.ts:282](https://github.com/panaudia/lasa/blob/main/typescript/src/lasa/base.ts#L282)
 
-A block with a short expiry — "a kick is a block with a short expiry" (§5).
+Removes a client for a short time: a block with an expiry soon after (§5).
 
 #### Parameters
 
@@ -325,7 +325,7 @@ setDof(entityId, dof): Promise<void>;
 
 Defined in: [src/lasa/base.ts:377](https://github.com/panaudia/lasa/blob/main/typescript/src/lasa/base.ts#L377)
 
-Degrees of freedom the space enforces at ingest: 6 free, 3 turn in place, 0 fixed (`moderator`).
+Degrees of freedom the Space enforces at ingest: 6 free, 3 turn in place, 0 fixed (`moderator`).
 
 #### Parameters
 

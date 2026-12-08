@@ -3,7 +3,7 @@
 The client moves audio along two paths. Capture takes an `AudioNode`
 on the page, encodes it to Opus in the transport worker, and sends it
 as mono-object datagrams stamped with the entity's pose. Playout
-subscribes a sink track the space renders for an entity, decodes it
+subscribes a sink track the Space renders for an entity, decodes it
 in the worker, and plays it through an `AudioWorklet`. The page's
 main thread never touches a sample on either path.
 
@@ -32,7 +32,7 @@ The source's `AudioContext` MUST run at 48 kHz, because the wire
 format is Opus at 48 kHz in 5 ms frames (`lasa-core.md` §5) and the
 encoder is configured at the context's rate. `startCapture` refuses
 any other rate with a `SAMPLE_RATE` error rather than shipping
-non-conformant audio, so construct the context explicitly; a default
+non-conformant audio, so construct the context explicitly. A default
 context follows the device and is often 44.1 kHz. The frame duration
 is not an option. `bitrate` is the Opus target in bits per second,
 an encoder setting that never touches the wire format: voice is
@@ -41,11 +41,11 @@ comfortable at 32 to 48 kb/s, a music or DAW source wants 96 to 128.
 `redundancy` is the uplink half of the entity's declaration
 (`LasaEntity.redundancy`, see [Connecting](connecting.md)). At an
 offset above 0 every audio packet also carries a full copy of the
-frame `offset` packets earlier, so the space repairs a burst of up
-to `offset` lost packets exactly instead of concealing them; the
+frame `offset` packets earlier, so the Space repairs a burst of up
+to `offset` lost packets exactly instead of concealing them. The
 uplink audio bitrate doubles. It defaults to the declaration, which
-is also the ceiling — the space provisioned its ingest buffer from
-it — so the option can only lower it. The offset applies to every
+is also the ceiling, because the Space provisioned its ingest buffer
+from it. The option can only lower it. The offset applies to every
 packet the entity sends, pose-only publishes included, because one
 sequencer in the worker owns the entity's track (`lasa-core.md`
 §5.1: one gapless sequence per track).
@@ -101,14 +101,14 @@ player.setVolume(0.8);
 await client.stopSink('alice-voice');
 ```
 
-The sink is the space's rendering for the entity: what the entity
-hears from where it stands. Three formats exist, and a space MUST
+The sink is the Space's rendering for the entity: what the entity
+hears from where it stands. Three formats exist, and a Space MUST
 offer at least the first two:
 
 - `binaural` is a two-channel headphone render.
 - `ambi2` is second-order ambisonics, nine channels.
 - `ambi3` is third-order ambisonics, sixteen channels, offered where
-  the space renders at that order or above.
+  the Space renders at that order or above.
 
 `playSink` creates an `AudioContext` at 48 kHz. On browsers that
 require a user gesture before audio plays, call it from a gesture
@@ -166,21 +166,21 @@ await client.subscribeSink('alice-voice', 'binaural', (seq, packet) => {
 });
 ```
 
-`entity()` resolves once the server has subscribed the entity's
+`entity()` resolves once the Space has subscribed the entity's
 source track, normally within the first round trips. `publish`
 sends one mono-object packet. The datagram group id is the entity's
 gapless sequence, which the worker owns and shares with a running
-`startCapture` on the same entity — `lasa-core.md` §5.1 allows one
-counter per track, so the caller never supplies a `seq`. `publish`
-resolves once the packet is handed to the worker; a packet published
-before the server has subscribed the source is dropped with a
+`startCapture` on the same entity, because `lasa-core.md` §5.1 allows
+one counter per track. The caller never supplies a `seq`. `publish`
+resolves once the packet is handed to the worker. A packet published
+before the Space has subscribed the source is dropped with a
 `publish-dropped` notice.
 
 A `MonoObjectPacket` carries any of a `pose`, an `audio` payload, and
 a `redundancy` record repeating the audio from `offset` packets
 back. When the entity's uplink redundancy offset is above 0 the
-worker attaches that record itself and replaces any the caller set;
-at offset 0 the caller's record goes out as given. A `SinkPacket`
+worker attaches that record itself and replaces any the caller set.
+At offset 0 the caller's record goes out as given. A `SinkPacket`
 carries `audio`, an optional `redundancy`, and
 an informational `timestampMicros`. Packets with unknown flags or a
 malformed body are discarded before the handler sees them.

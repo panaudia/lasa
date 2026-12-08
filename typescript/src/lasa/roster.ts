@@ -2,7 +2,7 @@
  * roster.ts — the client half of the presence contract (lasa-core.md §7)
  * applied once, in the SDK: the index→entity mapping keyframes define,
  * the generation discard rule for deltas, per-index latest-wins by
- * datagram group-id, and the full tracking reset on generation change.
+ * datagram group id, and the full tracking reset on generation change.
  * Feed every presence packet through apply() (LasaClient.subscribeRoster
  * wires this up); read the roster with snapshot().
  */
@@ -23,11 +23,11 @@ export interface RosterEntry {
 
 interface Slot {
   entry: RosterEntry;
-  lastGroup: bigint; // group-id of the last applied record (latest-wins)
+  lastGroup: bigint; // group id of the last applied record (latest-wins)
 }
 
 /**
- * The live roster of a space, maintained from the presence track
+ * The live roster of a Space, maintained from the presence track
  * with the `lasa-core.md` §7 receive rules applied. Obtain one from
  * {@link LasaClient.subscribeRoster}.
  */

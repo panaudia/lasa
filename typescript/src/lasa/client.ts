@@ -69,7 +69,7 @@ export interface CaptureOptions {
   /**
    * Uplink redundancy offset for this entity (0–7). Defaults to the
    * entity's declaration (`LasaEntity.redundancy`), which is also the
-   * ceiling: the server provisioned its ingest buffer from it, and an
+   * ceiling: the Space provisioned its ingest buffer from it, and an
    * offset beyond it is a sender violation (lasa-core.md §5.1). Lower it
    * to trade robustness for uplink bandwidth. For a ticket-defined
    * entity the client cannot see the declaration and accepts 0–7.
@@ -103,11 +103,11 @@ export interface SinkIngress {
 export interface LasaClientOptions {
   /** WebTransport endpoint, e.g. https://host:4443/lasa */
   url: string;
-  /** The space to join. In a ticketed space this MUST equal the ticket's `aud` claim. */
+  /** The Space to join. In a ticketed Space this MUST equal the ticket's `aud` claim. */
   spaceId: string;
-  /** This client's public id within the space. With a ticket it MUST match the `client_id` claim. */
+  /** This client's public id within the Space. With a ticket it MUST match the `client_id` claim. */
   clientId: string;
-  /** Signed JWT ticket. Required by a ticketed space, refused by an unticketed one. */
+  /** Signed JWT ticket. Required by a ticketed Space, refused by an unticketed one. */
   ticket?: string;
   /** Ad-hoc entity definitions (unticketed spaces, or presenter/admin tickets). */
   entities?: LasaEntity[];
@@ -120,17 +120,17 @@ export interface LasaClientOptions {
    * feeding every entity (lasa-core.md §5.2).
    */
   lockstep?: boolean;
-  /** Dev-cert pinning (base64 SHA-256 from the server boot log). */
+  /** Dev-cert pinning (base64 SHA-256 from the Space boot log). */
   serverCertificateHashBase64?: string;
   /** Console logging from the client, worker and audio graph. */
   debug?: boolean;
   /**
-   * The session closed after a completed handshake — a moderation
-   * sever, a supersession by a newer connection exercising this client
-   * id (lasa-core.md §4.4), or a network/server failure. closeCode
-   * carries a LASA §4.6 code when the close was a deliberate LASA
-   * action; a rejected handshake surfaces as a LasaRejectionError from
-   * connect() instead, never here.
+   * The session closed after a completed handshake: a block set during
+   * the session, a supersession by a newer connection (lasa-core.md
+   * §4.4), a shutdown of the Space, or a network failure. closeCode
+   * carries a LASA §4.6 code when the Space closed the session
+   * deliberately. A rejected handshake surfaces as a
+   * LasaRejectionError from connect() instead, never here.
    */
   onClosed?: (info: { closeCode?: number; reason?: string }) => void;
 }
@@ -227,7 +227,7 @@ export class LasaClient {
   private captureStarting = new Set<string>();
   /**
    * Space-wide base-profile operations — moderation, channel policy,
-   * rendering (see {@link SpaceControls}). Role-gated by the server.
+   * rendering (see {@link SpaceControls}). Role-gated by the Space.
    */
   readonly space: SpaceControls;
 
@@ -243,7 +243,7 @@ export class LasaClient {
 
   /**
    * Spawns the MOQ worker, connects, authenticates via the Connection
-   * Config, and wires the per-entity publishers as the server
+   * Config, and wires the per-entity publishers as the Space
    * subscribes them back.
    */
   static async connect(opts: LasaClientOptions): Promise<LasaClient> {
@@ -262,7 +262,7 @@ export class LasaClient {
     // LasaRejectionError), so onClosed is gated on a completed connect.
     let connected = false;
     transport.setEvents({
-      // The server subscribes our source tracks after SETUP; the worker
+      // The Space subscribes our source tracks after SETUP; the worker
       // auto-OKs each and forwards the alias it assigned — that alias IS
       // the entity's publisher handle. (The client state source is
       // handled inside the worker, where its stream lives.)
@@ -317,7 +317,7 @@ export class LasaClient {
 
   /**
    * Publishes client-authored state ops on the state source subgroup
-   * (upstream layout — no seqs). The worker waits for the server's
+   * (upstream layout — no seqs). The worker waits for the Space's
    * subscribe of the state source if it has not landed yet.
    */
   async writeState(...msgs: UpstreamStateMessage[]): Promise<void> {
@@ -326,7 +326,7 @@ export class LasaClient {
 
   /**
    * Runs the state subscription against the store: subscribe with the
-   * store's cursor, feed both lanes, re-subscribe with backoff on
+   * store's cursor, feed both paths, re-subscribe with backoff on
    * termination. Returns the running StateSync; runs until stop() or
    * close(). All store access from the caller should await
    * sync.settled() first.
@@ -361,7 +361,7 @@ export class LasaClient {
   }
 
   /**
-   * The entity's publisher; resolves when the server has subscribed
+   * The entity's publisher; resolves when the Space has subscribed
    * the entity's source track (normally within the first RTTs).
    */
   entity(entityId: string, timeoutMs = 5000): Promise<EntityPublisher> {
@@ -379,7 +379,7 @@ export class LasaClient {
         },
       };
       const timer = setTimeout(() => {
-        // Leave the list too, or a polled entity the server never
+        // Leave the list too, or a polled entity the Space never
         // subscribes grows the waiter list without bound.
         const list = this.publisherWaiters.get(entityId);
         if (list) {
@@ -417,7 +417,7 @@ export class LasaClient {
   private async playSinkInner(entityId: string, format: SinkFormat, opts: SinkPlayerOptions): Promise<SinkPlayer> {
     // The entity's declared quality and redundancy default the playout
     // buffer's level and FEC floor (path-scoped declarations,
-    // lasa-core.md §4.2): the declaration asked the space to emit
+    // lasa-core.md §4.2): the declaration asked the Space to emit
     // repeats on this sink track, so the reassembler and the floor
     // provision for them. The sink half never touches the wire, so
     // explicit opts are a legitimate local departure and win.
@@ -478,7 +478,7 @@ export class LasaClient {
     // The uplink half of the entity's redundancy declaration: the
     // worker emits repeats at the declared offset by default; an
     // explicit option may only lower it (the declaration is the bound
-    // the server provisioned for).
+    // the Space provisioned for).
     if (opts.redundancy !== undefined) {
       if (!Number.isInteger(opts.redundancy) || opts.redundancy < 0 || opts.redundancy > 7) {
         throw new RangeError(`redundancy ${opts.redundancy} outside 0-7`);
@@ -495,7 +495,7 @@ export class LasaClient {
         sampleRate: pipeline.sampleRate,
         numberOfChannels: 1,
         bitrate: opts.bitrate ?? 64000,
-        // The LASA frame is 5 ms, always (lasa-core.md §5): the server
+        // The LASA frame is 5 ms, always (lasa-core.md §5): the Space
         // extends timestamps by seq × 5 ms and redundancy offsets are
         // multiples of it. Not a caller option.
         frameDurationUs: 5000,
@@ -567,8 +567,8 @@ export class LasaClient {
   }
 
   /**
-   * Subscribes the space presence track. The handler receives each
-   * packet's datagram group-id — part of the §7 receive contract
+   * Subscribes the Space presence track. The handler receives each
+   * packet's datagram group id — part of the §7 receive contract
    * (per-index latest-wins). Most consumers want subscribeRoster,
    * which applies the §7 rules once and maintains the roster.
    */

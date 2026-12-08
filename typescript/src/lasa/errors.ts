@@ -10,7 +10,7 @@
 export const LASA_ERR = {
   /** Malformed / schema-invalid Connection Config. */
   MALFORMED_CONFIG: 0x1a5a00,
-  /** Invalid ticket (signature, expired, not yet valid, wrong audience) — or no ticket presented to a ticketed space. */
+  /** Invalid ticket (signature, expired, not yet valid, wrong audience) — or no ticket presented to a ticketed Space. */
   INVALID_TICKET: 0x1a5a01,
   /** client_id does not match the ticket claim. */
   CLIENT_ID_MISMATCH: 0x1a5a02,
@@ -24,11 +24,11 @@ export const LASA_ERR = {
   BLOCKED: 0x1a5a06,
   /** Space at capacity. */
   AT_CAPACITY: 0x1a5a07,
-  /** Ticket presented to an unticketed space (mode mismatch). */
+  /** Ticket presented to an unticketed Space (mode mismatch). */
   MODE_MISMATCH: 0x1a5a08,
-  /** The space is shutting down deliberately; reconnecting later is reasonable. */
+  /** The Space is shutting down deliberately; reconnecting later is reasonable. */
   SHUTTING_DOWN: 0x1a5a09,
-  /** Superseded by a newer connection exercising the same client id (§4.4). */
+  /** Superseded by a newer connection (§4.4). */
   SUPERSEDED: 0x1a5a0a,
 } as const;
 
@@ -47,7 +47,7 @@ const NAMES: Record<number, string> = {
 };
 
 /**
- * True iff code is a LASA session-rejection code a server may issue —
+ * True if and only if code is a LASA session-rejection code a Space may issue —
  * the §4.6 range minus the retired 0x1A5A03, which MUST never appear
  * on the wire.
  */
@@ -65,7 +65,7 @@ export function lasaErrorName(code: number): string | null {
 }
 
 /**
- * A LASA session rejection: the server deliberately closed the session
+ * A LASA session rejection: the Space deliberately closed the session
  * with a §4.6 code. `code` is normative; `reason` is advisory.
  */
 export class LasaRejectionError extends Error {

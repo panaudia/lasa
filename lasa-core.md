@@ -35,7 +35,8 @@ Each term below has one meaning throughout.
 - **Group id**: the group id of the MoQ object that carries a packet.
   On audio tracks and on the presence track it numbers the packets
   (§1.4, §5.1, §7).
-- **Track instance**: one track within one MoQ session (§5.2).
+- **Track instance**: one subscription to one track. A new
+  subscription to the same track is a new instance (§5.2).
 - **Op**: one state operation, a `set` or a `clear` (§6.1). A `group`
   is a message that holds several ops.
 - **Seq**: the sequence number that the state store assigns to an op
@@ -902,8 +903,8 @@ connection supersedes any earlier connection that is still half open.
 Continuity from one connection to the next exists in one place only,
 where it is designed explicitly: the state cursor (§6.6). Media tracks
 have no continuity. All per-track ids and all receiver state for a
-track belong to one track instance, which is one track within one MoQ
-session (§5.2). [C-4.5-2]
+track belong to one track instance, and no track instance outlasts its
+MoQ session (§5.2). [C-4.5-2]
 
 A ticket remains valid for further connections until `exp`. [C-4.5-1]
 The right to use an id outlasts every connection that uses it.
@@ -937,7 +938,7 @@ table, and for no other cause. [C-4.6-4]
 | `0x1A5A07` | space at capacity |
 | `0x1A5A08` | ticket presented to an unticketed space (§4.4) |
 | `0x1A5A09` | space shutting down. The Space is stopping deliberately, and the client MAY reconnect later [C-4.6-9] |
-| `0x1A5A0A` | superseded by a newer connection that uses the same client id (§4.4) |
+| `0x1A5A0A` | superseded by a newer connection (§4.4) |
 
 The reason string of a blocked rejection SHOULD carry the time at
 which the block expires. [C-4.6-6]
@@ -1083,7 +1084,7 @@ timestamp, in microseconds since the Unix epoch. It gives the time of
 the first sample of the frame in that packet. The Space sends a
 timestamp when the stream starts, and after that about once per
 second. [C-5.1-15] An anchor belongs to one track instance, and it is
-established again after a reconnect. [C-5.1-16]
+established again in each new instance. [C-5.1-16]
 
 These timestamps are for information only. They exist for measurement
 and diagnosis, such as one-way delay, analysis of the path and arrival
@@ -1109,17 +1110,27 @@ The numbering that restarts is the publisher's.
 - On a source track that is the client's connection. A reconnect is
   therefore a new instance, with group ids from 0.
 - On a sink track it is the render itself (§3.2). Its group ids start
-  at 0 when rendering starts, and they continue
-  without a break as subscribers come and go. A subscription that
-  joins a render already in progress therefore starts at the current
-  group id, and not at 0. [C-5.2-2]
+  at 0 when rendering starts, and they continue without a break as
+  subscribers come and go. A subscription that joins a render already
+  in progress therefore starts at the current group id, and not at 0.
+  [C-5.2-2]
+
+A render stops when its last subscription ends (§3.2). A later
+subscription to the same sink track, in the same session or another,
+may therefore find a new render that numbers from 0, or the earlier
+render still running. A receiver cannot tell which in advance, and it
+does not need to.
 
 All receiver state for a track belongs to one track instance, which is
-one track within one MoQ session. In both cases it is reset with that
-instance. This state includes the group ids last applied, jitter
-buffers, redundancy history and timestamp anchors. [C-5.2-3] Nothing
-in the packet format signals a reconnect. The new MoQ session is the
-signal.
+one subscription to that track. The state is reset with the instance.
+It includes the group ids last applied, jitter buffers, redundancy
+history and timestamp anchors. A receiver MUST NOT carry any of it
+from one subscription to the next, even on the same track in the same
+session. [C-5.2-3]
+
+Nothing in the packet format signals a new instance. The new
+subscription is the signal, and a reconnect makes every subscription
+new.
 
 On a lockstep connection (§4.2) the members share one counter. Every
 member sends a packet for every frame. A member that has neither audio

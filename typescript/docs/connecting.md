@@ -1,8 +1,8 @@
 # Connecting
 
-`LasaClient.connect` opens one WebTransport session to a space,
+`LasaClient.connect` opens one WebTransport session to a Space,
 performs the LASA handshake inside the MoQ setup, and returns a
-client whose publishers are wired as the server subscribes them.
+client whose publishers are wired as the Space subscribes them.
 Everything the handshake needs travels in `LasaClientOptions`.
 
 ## The options
@@ -21,22 +21,22 @@ const client = await LasaClient.connect({
 });
 ```
 
-`url` is the WebTransport endpoint. The path is the server's, and
+`url` is the WebTransport endpoint. The path is the Space's, and
 `/lasa` is the conventional one.
 
-`spaceId` names the space. In a ticketed space it MUST equal the
-ticket's `aud` claim, because the audience is the space. In an
-unticketed space it is whatever the endpoint serves.
+`spaceId` names the Space. In a ticketed Space it MUST equal the
+ticket's `aud` claim, because the audience is the Space. In an
+unticketed Space it is whatever the endpoint serves.
 
-`clientId` is the client's public identity within the space. The
+`clientId` is the client's public identity within the Space. The
 base profile records it under `lasa.client.`, and it is the name a
 ticket grants. When a ticket is presented, `clientId` MUST
-match the ticket's `client_id` claim, or the server refuses with
+match the ticket's `client_id` claim, or the Space refuses with
 `CLIENT_ID_MISMATCH`.
 
 ## Tickets, entities and setups
 
-A space is either ticketed or unticketed, never both.
+A Space is either ticketed or unticketed, never both.
 
 A **ticket** is a signed JWT granting a client id, roles, and a set
 of entity definitions (`lasa-core.md` §4.3). Against a ticketed
@@ -47,7 +47,7 @@ setup MAY add `attrs`, which are merged over the ticket's.
 An **entity** is a source of audio with a position, a name, and
 rendering parameters (`LasaEntity`, mirroring
 `schemata/entity.schema.json`). Ad-hoc entities are listed in
-`entities`. An unticketed space accepts them from anyone. A ticketed
+`entities`. An unticketed Space accepts them from anyone. A ticketed
 space accepts them only from tickets carrying the presenter or admin
 role, and refuses others with `AD_HOC_NOT_PERMITTED`.
 
@@ -55,13 +55,13 @@ Two fields on `LasaEntity` shape the audio path rather than the
 scene, and both default to the least demanding setting:
 
 - `quality` (0 to 2) states how latency-tolerant this entity's
-  audio is. The space sizes its ingest buffer from it, and the
+  audio is. The Space sizes its ingest buffer from it, and the
   client sizes its own playout buffer from it. 0 is interactive.
 - `redundancy` (0 to 7) is the maximum redundancy offset, and it
-  works in both directions. Above 0 the space repeats earlier audio
+  works in both directions. Above 0 the Space repeats earlier audio
   in later packets on the sink track and the playout buffer grows a
-  floor to make use of the repeats; and this client repeats its own
-  audio at the same offset on the entity's uplink, where the space's
+  floor to make use of the repeats. This client also repeats its own
+  audio at the same offset on the entity's uplink, where the Space's
   ingest buffer (provisioned from the declaration) repairs a burst of
   up to `redundancy` lost packets exactly. The price is double the
   audio bitrate each way and a buffer floor of 2 × (offset + 2) × 5 ms
@@ -69,7 +69,7 @@ scene, and both default to the least demanding setting:
   declaration, never raise it.
 
 Unticketed mode is a development mode with an empty threat model.
-Presenting a ticket to an unticketed space is refused with
+Presenting a ticket to an unticketed Space is refused with
 `MODE_MISMATCH`.
 
 ## Development servers and certificate pinning
@@ -87,20 +87,20 @@ hash, and the option MUST be omitted in production.
 
 ## Rejection
 
-A handshake the server refuses surfaces as a `LasaRejectionError`
+A handshake the Space refuses surfaces as a `LasaRejectionError`
 thrown from `connect`. It carries the `code` (one of `LASA_ERR`) and
-the server's advisory `reason` string.
+the Space's advisory `reason` string.
 
 | Name | Code | Meaning |
 |---|---|---|
 | `MALFORMED_CONFIG` | `0x1A5A00` | The Connection Config failed schema validation. |
-| `INVALID_TICKET` | `0x1A5A01` | Bad signature, expired, not yet valid, wrong audience, or no ticket to a ticketed space. |
+| `INVALID_TICKET` | `0x1A5A01` | Bad signature, expired, not yet valid, wrong audience, or no ticket to a ticketed Space. |
 | `CLIENT_ID_MISMATCH` | `0x1A5A02` | `clientId` differs from the ticket's `client_id`. |
-| `ENTITY_COLLISION` | `0x1A5A04` | An entity id is live under another client (ticketed spaces). |
+| `ENTITY_COLLISION` | `0x1A5A04` | An entity id is present and owned by another client (ticketed Spaces). |
 | `AD_HOC_NOT_PERMITTED` | `0x1A5A05` | Ad-hoc entities from a ticket without the role for them. |
 | `BLOCKED` | `0x1A5A06` | The client is blocked. The reason SHOULD carry the expiry. |
-| `AT_CAPACITY` | `0x1A5A07` | The space is full. |
-| `MODE_MISMATCH` | `0x1A5A08` | A ticket was presented to an unticketed space. |
+| `AT_CAPACITY` | `0x1A5A07` | The Space is full. |
+| `MODE_MISMATCH` | `0x1A5A08` | A ticket was presented to an unticketed Space. |
 
 `0x1A5A03` is retired and never appears on the wire.
 `isLasaRejectionCode` and `lasaErrorName` classify and name codes
@@ -117,22 +117,24 @@ try {
 }
 ```
 
-## Ids are capabilities
+## One connection uses an id at a time
 
-An id (client or entity) is a capability, exercised by one connection
-at a time. If a second connection exercises the same client id, the
-newer one wins and the older session is closed. In a ticketed space
-that applies within the ticket's grant. In an unticketed space it
-applies to any colliding id. Either way the displaced client learns
-of it through `onClosed`.
+A client id or an entity id is in use by at most one connection at a
+time (`lasa-core.md` §4.4). If a second connection presents a client
+id that is in use, the new connection wins, and the Space closes the
+existing one. This is a supersession. In a ticketed Space it happens
+only on a client id. In an unticketed Space it happens on any
+colliding id, client or entity. In both cases the superseded client
+learns of it through `onClosed`.
 
 ## The session lifecycle
 
 `onClosed` fires when a session that completed its handshake ends:
-a moderation sever, a supersession as above, a server shutdown, or a
+a block set during the session, a supersession as above, a shutdown
+of the Space, or a
 transport failure. `closeCode` carries a LASA code when the close was
 a deliberate LASA action: `LASA_ERR.BLOCKED`, `LASA_ERR.SUPERSEDED`,
-or `LASA_ERR.SHUTTING_DOWN`, the last of which means the space is
+or `LASA_ERR.SHUTTING_DOWN`, the last of which means the Space is
 stopping and reconnecting later is reasonable. A transport failure
 carries no LASA code. A rejected handshake never reaches `onClosed`.
 It is `connect`'s to report.

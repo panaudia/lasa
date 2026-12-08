@@ -5,7 +5,7 @@ vocabulary every space implements: who owns which entity, what it is
 called, which channels it is heard in and hears, how it renders, who
 has muted whom, and who is blocked. LASA has no command channel. A
 "command" is a `set` or `clear` on one of these keys, ordered and
-echoed by the server like any other write (`lasa-core.md` §6). The
+echoed by the Space like any other write (`lasa-core.md` §6). The
 helpers here build the keys and encode the values so an application
 never spells out `lasa.entity.${me}.mute.${other}` by hand.
 
@@ -44,13 +44,13 @@ knows after `connect`.
 
 Attrs are free-form values for other clients (`BaseValue`: boolean,
 string or number). Paths are dotted identifiers and each leaf is one
-key; arrays are not allowed (§1), so encode a list as a JSON string.
+key. Arrays are not allowed (§1), so encode a list as a JSON string.
 
 ## Space: moderation, channels, rendering
 
 Space-wide operations live on `client.space`. Each is gated by role on
-the server (§2: `moderator` for entity mutes, client blocks and
-`dof`; `producer` for channels, rendering and role blocks) and a
+the Space (§2: `moderator` for entity mutes, client blocks and
+`dof`, and `producer` for channels, rendering and role blocks). A
 write the caller's roles do not allow is dropped silently. A client
 should not offer UI for actions its role forbids.
 
@@ -69,14 +69,15 @@ await client.space.blockRole('audience', until);
 await client.space.unblockRole('audience');
 ```
 
-A block terminates a live connection and refuses readmission until
-it expires; "a kick is a block with a short expiry" (§5), so
-`kickClient` is sugar over `blockClient`. `admin` is unblockable.
+A block ends every matching connection that is connected, and refuses
+admission until it expires (§5). To remove a client for a short time,
+set a block with an expiry soon after, which is all that `kickClient`
+does: it calls `blockClient`. `admin` is unblockable.
 
 ### Channels (§4)
 
-A source is audible to a sink iff they share at least one unmuted
-channel. Membership is per entity and directional: `heard-in` is
+A source is audible to a sink if and only if they share at least one
+unmuted channel. Membership is per entity and directional: `heard-in` is
 where the source is heard, `hears` is what the sink listens to.
 Channels carry optional gain and attenuation overrides that resolve
 per (source, sink) pair.
@@ -95,9 +96,9 @@ await client.space.setChannelAttenuation('whisper', 3);  // distance exponent, 0
 await client.space.setChannelGain('stage', undefined);   // clear
 ```
 
-Emptying an entity's `heard-in` leaves it inaudible; the config path
-never does that (admission always writes at least one channel), but a
-`producer` may at runtime.
+Emptying an entity's `heard-in` leaves it inaudible. The config path
+never does that, because admission always writes at least one
+channel, but a `producer` may at runtime.
 
 ### Rendering (§6)
 
@@ -155,7 +156,7 @@ violation. `encodeValue` / `decodeValue` are the §1 codec, byte-exact
 with what the Go server writes (`true`, `"head"`, `1.5`). An
 application writing its own profile beside `lasa.` can reuse both.
 
-Every helper resolves to `client.writeState(...)`; there is nothing
+Every helper resolves to `client.writeState(...)`. There is nothing
 they can do that a raw write cannot. What they add is the vocabulary
 as a typed surface, and range and identifier checks at the call
-rather than a silent drop at the server.
+rather than a silent drop at the Space.

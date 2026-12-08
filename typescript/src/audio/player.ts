@@ -31,7 +31,7 @@ import type { SinkAudioConfig } from '../worker/protocol.js';
 
 /** The AudioWorklet render quantum (frames per process() call) — fixed by the spec. */
 const RENDER_QUANTUM = 128;
-/** Default writer frame for geometry: the server's Opus output frame (5 ms @ 48 kHz). */
+/** Default writer frame for geometry: the Space's Opus output frame (5 ms @ 48 kHz). */
 const DEFAULT_WRITER_FRAME = 240;
 
 export interface SinkPlayerOptions {
@@ -52,7 +52,7 @@ export interface SinkPlayerOptions {
   qualityLevel?: number;
   /**
    * The entity's declared maximum redundancy offset 0–7 (lasa-core.md
-   * §4.2) — the request that the space emit repeats on this sink
+   * §4.2) — the request that the Space emit repeats on this sink
    * track. > 0 composes the FEC floor into the playout buffer (floors
    * compose by max) and puts the worker's reassembler in front of the
    * decoder. Default 0 (no FEC).

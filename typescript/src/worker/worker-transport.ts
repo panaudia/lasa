@@ -47,9 +47,8 @@ export interface WorkerTransportEvents {
   onSinkIngress?: (e: SinkIngressEvent) => void;
   /**
    * The WebTransport session closed. After a completed handshake this
-   * is how a server-side sever surfaces (moderation block, or
-   * supersession by a newer connection exercising this client id —
-   * lasa-core.md §4.4).
+   * is how a close by the Space surfaces: a block, a supersession by
+   * a newer connection (lasa-core.md §4.4), or a shutdown.
    */
   onTransportClosed?: (e: TransportClosedEvent) => void;
 }

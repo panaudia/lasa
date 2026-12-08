@@ -64,7 +64,7 @@ export interface SendDatagramCommand {
  * The worker owns the entity's seq counter and redundancy ring (shared
  * with a running capture on the same entity — lasa-core.md §5.1 allows
  * exactly one gapless counter per track), frames it, and sends it.
- * Dropped with a notice if the server has not subscribed the source yet.
+ * Dropped with a notice if the Space has not subscribed the source yet.
  */
 export interface PublishCommand {
   type: 'publish';
@@ -74,9 +74,9 @@ export interface PublishCommand {
 
 /**
  * Write upstream-encoded state messages on the client state-source
- * subgroup stream. The worker waits for the server's subscribe of the
+ * subgroup stream. The worker waits for the Space's subscribe of the
  * state source (it assigns the alias), opens the stream lazily, and
- * owns the object-id sequence.
+ * owns the object id sequence.
  */
 export interface WriteStateCommand {
   type: 'writeState';
@@ -139,7 +139,7 @@ export interface CaptureEncoderConfigWire {
  * the producer), a WebCodecs Opus encoder pumped on the Atomics wake
  * signal, LASA mono-object framing with the pose read from the shared
  * pose cell at datagram-framing time (the freshness rule), sent on the
- * entity's source-track alias (the worker waits for the server's
+ * entity's source-track alias (the worker waits for the Space's
  * subscribe-back if it hasn't landed). All views are SAB-backed and
  * ride structured clone by reference.
  */
@@ -244,11 +244,11 @@ export interface FailReply {
 }
 
 /**
- * The WebTransport session closed (server-initiated or network). After
- * a completed handshake this is how a LASA sever surfaces — moderation
- * block (0x1A5A06 was at admission; live blocks just close) or
- * supersession by a newer exercise of this client's capability
- * (lasa-core.md §4.4).
+ * The WebTransport session closed, by the Space or by the network.
+ * After a completed handshake this is how a close by the Space
+ * surfaces: a block, a supersession by a newer connection
+ * (lasa-core.md §4.4), or a shutdown. closeCode carries the §4.6 code
+ * when the browser delivers it.
  */
 export interface TransportClosedEvent {
   type: 'transportClosed';
@@ -256,7 +256,7 @@ export interface TransportClosedEvent {
   reason?: string;
 }
 
-/** The server subscribed one of our source tracks (alias assigned by us). */
+/** The Space subscribed one of our source tracks (alias assigned by us). */
 export interface IncomingSubscribeEvent {
   type: 'incomingSubscribe';
   namespace: string[];

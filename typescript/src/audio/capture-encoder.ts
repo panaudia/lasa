@@ -51,7 +51,7 @@ export interface FrameEncoder {
 
 export interface CaptureEncoderConfig {
   ring: CaptureRing;
-  /** The entity's source-track alias (the server's subscribe-back). */
+  /** The entity's source-track alias (the Space's subscribe-back). */
   trackAlias: number;
   sampleRate: number;
   numChannels: number;

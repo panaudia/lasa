@@ -12,7 +12,7 @@ state over a single WebTransport session. Create one with
 
 | Property | Modifier | Type | Description | Defined in |
 | ------ | ------ | ------ | ------ | ------ |
-| <a id="space"></a> `space` | `readonly` | [`SpaceControls`](SpaceControls.md) | Space-wide base-profile operations — moderation, channel policy, rendering (see [SpaceControls](SpaceControls.md)). Role-gated by the server. | [src/lasa/client.ts:232](https://github.com/panaudia/lasa/blob/main/typescript/src/lasa/client.ts#L232) |
+| <a id="space"></a> `space` | `readonly` | [`SpaceControls`](SpaceControls.md) | Space-wide base-profile operations — moderation, channel policy, rendering (see [SpaceControls](SpaceControls.md)). Role-gated by the Space. | [src/lasa/client.ts:232](https://github.com/panaudia/lasa/blob/main/typescript/src/lasa/client.ts#L232) |
 
 ## Methods
 
@@ -65,7 +65,7 @@ entity(entityId, timeoutMs?): Promise<EntityPublisher>;
 
 Defined in: [src/lasa/client.ts:367](https://github.com/panaudia/lasa/blob/main/typescript/src/lasa/client.ts#L367)
 
-The entity's publisher; resolves when the server has subscribed
+The entity's publisher; resolves when the Space has subscribed
 the entity's source track (normally within the first RTTs).
 
 #### Parameters
@@ -242,8 +242,8 @@ subscribePresence(handler): Promise<void>;
 
 Defined in: [src/lasa/client.ts:575](https://github.com/panaudia/lasa/blob/main/typescript/src/lasa/client.ts#L575)
 
-Subscribes the space presence track. The handler receives each
-packet's datagram group-id — part of the §7 receive contract
+Subscribes the Space presence track. The handler receives each
+packet's datagram group id — part of the §7 receive contract
 (per-index latest-wins). Most consumers want subscribeRoster,
 which applies the §7 rules once and maintains the roster.
 
@@ -319,7 +319,7 @@ syncState(store, opts?): StateSync;
 Defined in: [src/lasa/client.ts:334](https://github.com/panaudia/lasa/blob/main/typescript/src/lasa/client.ts#L334)
 
 Runs the state subscription against the store: subscribe with the
-store's cursor, feed both lanes, re-subscribe with backoff on
+store's cursor, feed both paths, re-subscribe with backoff on
 termination. Returns the running StateSync; runs until stop() or
 close(). All store access from the caller should await
 sync.settled() first.
@@ -346,7 +346,7 @@ writeState(...msgs): Promise<void>;
 Defined in: [src/lasa/client.ts:323](https://github.com/panaudia/lasa/blob/main/typescript/src/lasa/client.ts#L323)
 
 Publishes client-authored state ops on the state source subgroup
-(upstream layout — no seqs). The worker waits for the server's
+(upstream layout — no seqs). The worker waits for the Space's
 subscribe of the state source if it has not landed yet.
 
 #### Parameters
@@ -370,7 +370,7 @@ static connect(opts): Promise<LasaClient>;
 Defined in: [src/lasa/client.ts:249](https://github.com/panaudia/lasa/blob/main/typescript/src/lasa/client.ts#L249)
 
 Spawns the MOQ worker, connects, authenticates via the Connection
-Config, and wires the per-entity publishers as the server
+Config, and wires the per-entity publishers as the Space
 subscribes them back.
 
 #### Parameters

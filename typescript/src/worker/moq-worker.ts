@@ -10,8 +10,8 @@
  * WebCodecs decode + the SAB playout ring; step 4 adds the per-entity
  * capture encoders. The client state-source writer lives HERE (the
  * stream belongs to this transport): main sends upstream-encoded state
- * ops, the worker waits for the server's subscribe of the state source,
- * opens the stream lazily, and owns the object-id sequence.
+ * ops, the worker waits for the Space's subscribe of the state source,
+ * opens the stream lazily, and owns the object id sequence.
  *
  * Loaded as a Vite module worker:
  *   new Worker(new URL('./moq-worker.ts', import.meta.url), { type: 'module' })
@@ -51,8 +51,9 @@ let debug = false;
 // the failed SERVER_SETUP read race.
 let lastCloseInfo: { closeCode?: number; reason?: string } | null = null;
 // One transportClosed post per connection: a graceful close (capsule,
-// carries the code) and an abrupt one (closed promise rejects — how a
-// server-side sever surfaces in browsers) must not double-report.
+// carries the code) and an abrupt one (closed promise rejects, which
+// is how a close by the Space surfaces in browsers) must not
+// double-report.
 let closePosted = false;
 
 // Client state-source upstream (moved here from the main-thread client:
@@ -66,7 +67,7 @@ let stateWriter: SubgroupWriter | null = null;
 let stateWriterPromise: Promise<SubgroupWriter> | null = null;
 let stateObjId = 0n;
 
-// Entity source aliases (the server's subscribe-backs), for capture
+// Entity source aliases (the Space's subscribe-backs), for capture
 // pipelines: entityId → trackAlias, with waiters for captures started
 // before the subscribe-back lands.
 const entityAliases = new Map<string, number>();
@@ -216,10 +217,10 @@ async function handleConnect(cmd: Extract<MainToWorker, { type: 'connect' }>): P
   // deliberate close carrying the LASA §4.6 code + reason (lasa-core.md
   // §4.6 — the browser reliably learns WHY because rejection happens at
   // the MoQ layer inside an established session). Post-handshake closes
-  // (moderation sever, supersession) surface through the same event —
-  // graceful closes via onClose with the code, abrupt ones (the closed
-  // promise rejects, how a server-side sever typically lands) via the
-  // ERROR state change, code-less.
+  // (block, supersession, shutdown) surface through the same event.
+  // Graceful closes arrive via onClose with the code. Abrupt ones (the
+  // closed promise rejects, which is how a close by the Space usually
+  // lands) arrive via the ERROR state change, with no code.
   conn.setHandlers({
     onClose: (info) => {
       lastCloseInfo = { closeCode: info.closeCode, reason: info.reason };
