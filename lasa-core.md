@@ -182,47 +182,34 @@ then on (§3.1, §4.1).
 
 #### Using the session
 
-The activities below are independent. A client takes the ones it
-needs, in any order. It may start or stop each subscription of its own
-at any time (§3.2).
+The activities below are independent, and a client takes the ones it
+needs.
 
 - **Publishing audio and pose.** The client does not ask to publish.
-  As soon as the connection is admitted, the Space subscribes to the
-  `mono-object` source track of each entity that the connection
-  instantiates (§3, §3.3). The client accepts each subscription and
-  can then send on that track. Each packet is for one 5 ms frame, and
-  it carries audio, a pose, both or neither (§5).
+  The Space subscribes to the `mono-object` source track of each of
+  the connection's entities, and the client then sends packets on it
+  (§3.3, §5).
 - **Listening.** The client subscribes to the sink of one of its
-  entities, in the format it wants: `binaural`, `ambi2` or `ambi3`
-  (§3). The Space starts to render for that entity and sends 200
-  packets per second until the last subscription ends (§3.2, §5).
-- **Reading state.** The client subscribes to its own state sink
-  track, and gives the key prefixes that it wants (§6.3). The Space
-  sends each new op as it is accepted. Alongside those it sends one
-  catch-up payload, which brings the client up to date (§6.5). A
-  client that kept its store from an earlier connection presents a
-  cursor, so that the Space can send only what the client is missing
-  (§6.6).
-- **Writing state.** The Space also subscribes to the `state` track in
-  the client's source namespace when the connection is admitted
-  (§3.3). The client accepts the subscription and publishes ops on
-  that track. An op that the Space accepts returns to the client on
-  its state sink, if the client's subscription and read access cover
-  the key. That return is the only acknowledgement (§6.2).
-- **Following presence.** The client subscribes to the presence track.
-  The Space sends the poses and loudness of entities, for display
-  (§7).
+  entities, in the format it wants. The Space renders for that entity
+  while a subscription lasts (§3.2, §5).
+- **Reading state.** The client subscribes to its state sink track
+  with the key prefixes that it wants. The Space sends new ops as it
+  accepts them, and one catch-up payload that brings the client up to
+  date (§6.3, §6.5). A client that kept its store presents a cursor,
+  so that the Space can send only what is missing (§6.6).
+- **Writing state.** The Space subscribes to the client's `state`
+  source track, and the client publishes ops on it (§3.3). An accepted
+  op that the client can read returns on its state sink, and that
+  return is the only acknowledgement (§6.2).
+- **Following presence.** The client subscribes to the presence track,
+  which carries poses and loudness for display (§7).
 
 #### Ending
 
 A session ends when the client closes it, when the transport fails,
-on a protocol error, or when the Space closes it deliberately. The
-Space closes a session deliberately for a block, a supersession or a
-shutdown, and it gives a code in each case (§4.6).
-
-When a connection ends, its entities leave the Space and their sink
-tracks end (§3.2). The base profile removes the state keys that
-belonged to the connection (base profile §3).
+on a protocol error, or when the Space closes it deliberately with a
+code (§4.6). The connection's entities then leave the Space and their
+sink tracks end (§3.2).
 
 A client that connects again makes a new connection, with a full
 Connection Config. Nothing continues from the earlier connection
@@ -802,18 +789,15 @@ Space's configuration, and there is no mixed mode.
 - In an unticketed Space a Connection Config that presents a ticket
   MUST be rejected with `0x1A5A08`. [C-4.4-2]
 
-The second rule has this reason. A client that presents a ticket
-expects the ticket's signature to establish its identity. An
-unticketed Space identifies a connection only by the ids that its
-Connection Config claims. If such a Space admitted the connection, the
-client would receive the weaker kind of identity without being told.
+The second rule exists because a client that presents a ticket
+expects a signed identity. An unticketed Space would give it an
+unsigned one without saying so.
 
-Unticketed mode is a development mode. It is intended for development,
-demonstrations and closed networks. A connection's identity is the set
-of ids it presents, and whoever presents an id holds it. Nothing
-guarantees who authored the ids. A
-Connection Config for an unticketed Space carries `entities` directly.
-It carries no `setups`, because `setups` require a ticket. [C-4.4-6]
+Unticketed mode is for development, demonstrations and closed
+networks. A connection's identity is the set of ids it presents, and
+whoever presents an id holds it. A Connection Config for an unticketed
+Space carries `entities` directly. It carries no `setups`, because
+`setups` require a ticket. [C-4.4-6]
 
 #### The right to use an id, and the use of it
 
@@ -856,10 +840,8 @@ The principle gives three rules.
    [C-4.4-3]
 
    A client that reconnects therefore never waits for the Space to
-   detect that its earlier session has failed. A second consequence
-   is that two devices sharing one ticket cannot both hold a session.
-   A deployment that wants several devices connected issues a ticket
-   for each, with a different client id.
+   notice that its earlier session failed. Two devices cannot share
+   one client id. Each needs a ticket with its own.
 
 2. **Ticketed Space, and the new connection presents the id of an
    entity that is present and that its client id does not own.**
@@ -867,23 +849,20 @@ The principle gives three rules.
    when the entity belongs to another client. It also applies when no
    current connection accounts for the entity. [C-4.4-4]
 
-   Two different rights that name one entity id are an error of
-   coordination on the issuing side. Neither right takes precedence, and
-   the Space never closes an existing connection because of an entity
-   id. An entity that is present but that no connection accounts for
-   is an anomaly in the embedder or the issuer. Refusing the new
-   connection makes the anomaly visible. Letting the new connection
-   take the id would hide it.
+   Two rights that name one entity id are an error on the issuing
+   side, and neither takes precedence. The Space never closes an
+   existing connection because of an entity id. Refusing the new
+   connection also makes an unaccounted entity visible, where taking
+   the id over would hide it.
 
 3. **Unticketed Space, and any collision, on a client id or on an
-   entity id.** The new connection wins, and the
-   existing connection is superseded. [C-4.4-5]
+   entity id.** The new connection wins, and the existing connection
+   is superseded. [C-4.4-5]
 
-   An unticketed Space grants no rights, so it cannot distinguish a
-   client reclaiming its own id from a different client taking that
-   id. The rule was chosen so that a client restarted during
-   development can reconnect immediately. The weakness of the mode is
-   accepted (§8).
+   An unticketed Space cannot tell a client reclaiming its own id
+   from another client taking it. The rule lets a client restarted
+   during development reconnect at once, and the weakness is accepted
+   (§8).
 
 #### Order of the admission steps
 
@@ -1400,24 +1379,14 @@ A client applies what it receives by three rules.
    A key that is absent from a delta is unchanged. [C-6.5-11]
 
 > *Note: while the catch-up payload is still arriving, a client can
-> receive a `clear` for a key on the live path, and afterwards receive
-> an entry for the same key, with an older seq, in the catch-up
-> payload. A client that applied both in order of arrival would
-> restore the cleared key. Two strategies conform.*
->
-> - *Buffer and replay. The client holds live ops without applying
->   them until the catch-up frontier arrives. It then applies them
->   under rule 1. The problem cannot occur. The client's view of the
->   store does not change while it waits.*
-> - *Apply live ops, with temporary records of clears. The client
->   applies live ops as they arrive. Until the catch-up frontier
->   arrives it records every `clear` it receives on the live path,
->   including a `clear` for a key it does not hold. It discards the
->   records at the frontier. The client's view stays current
->   throughout. This strategy is harder to implement correctly.*
->
-> *The exchange on the wire is the same for both, and the choice
-> between them is outside the scope of the protocol.*
+> receive a `clear` for a key on the live path, and afterwards an
+> older entry for the same key in the catch-up payload. Applying both
+> in order of arrival would restore the cleared key. Two strategies
+> conform. A client can hold live ops until the catch-up frontier
+> arrives and then apply them under rule 1. Or it can apply live ops
+> as they arrive and, until that frontier, keep a record of every
+> `clear` it receives, including one for a key it does not hold. The
+> exchange on the wire is the same for both.*
 
 ### 6.6 Cursor, epoch, and the reconnect gate
 
