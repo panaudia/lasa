@@ -18,10 +18,10 @@ file together, and the test refuses the pair when they differ.*
   keeps its id with a retired note. Prefixes: `C` core, `P` base
   profile. The `D` prefix is reserved for the diagnostics document,
   whose rows are parked in `matrix-diagnostics.md`.
-- **Party**: S server, C client, B both as codec peers, I issuer.
+- **Party**: S Space, C client, B both as codec peers, I issuer.
 - **Obs**: W wire-observable, F needs a fixture item, X by
   inspection only.
-- **Tests**: `conformance:` names a test in this package that exercises the row from the wire. A SHOULD the implementation does not follow reports as `advisory`, not `fail`. The rest are names in the repo's unit and e2e corpus, unverified.
+- **Tests**: `conformance:` names a test in this package that tests the row from the wire. A SHOULD the implementation does not follow reports as `advisory`, not `fail`. The rest are names in the repo's unit and e2e corpus, unverified.
 - **Triage**: what it takes to close the row, see the table at the
   end.
 
@@ -51,14 +51,14 @@ file together, and the test refuses the pair when they differ.*
 
 | Id | Assertion | Party | Obs | Tests | Triage |
 |---|---|---|---|---|---|
-| C-3.1-1 | The subscribe authorization table: owner (plus profile grants) for entity sinks, own client only for state sinks, anyone for presence, the space only for sources | S | W | conformance: TestSinkOffering; TestAuthzMatrix, TestE2EUnauthorizedSink | closed |
+| C-3.1-1 | The subscribe authorization table: owner (plus profile grants) for entity sinks, own client only for state sinks, anyone for presence, the Space only for sources | S | W | conformance: TestSinkOffering; TestAuthzMatrix, TestE2EUnauthorizedSink | closed |
 | C-3.1-2 | A client MAY publish only its own `source` namespaces (PUBLISH_NAMESPACE). An out-of-binding subscribe or namespace publication MUST be rejected | S | W |  | hostile client later |
 
 ### Core §3.2
 
 | Id | Assertion | Party | Obs | Tests | Triage |
 |---|---|---|---|---|---|
-| C-3.2-1 | The server renders a sink only while at least one subscription is active | S | X | TestReleaseStopsUnpublishedRender | inspection |
+| C-3.2-1 | The Space renders a sink only while at least one subscription is active | S | X | TestReleaseStopsUnpublishedRender | inspection |
 | C-3.2-2 | A new sink subscription joins at live with no history | S | W | conformance: TestSinkIdsAcrossChurn | closed |
 | C-3.2-3 | Concurrent formats on one sink are permitted, each flowing during overlap | S | W | conformance: TestSinkConcurrentFormats | closed |
 | C-3.2-4 | On entity departure its sink tracks end and live subscriptions are closed with PUBLISH_DONE, status TRACK_ENDED | S | W | conformance: TestSinkEndsOnDeparture; TestDropEntityEndsTracks | closed |
@@ -67,11 +67,11 @@ file together, and the test refuses the pair when they differ.*
 
 | Id | Assertion | Party | Obs | Tests | Triage |
 |---|---|---|---|---|---|
-| C-3.3-1 | On admission the space subscribes to the `mono-object` source track of every entity the connection instantiates | S | W | conformance: TestSourceSubscriptions; TestE2EPublishAudioAndPose | closed |
-| C-3.3-2 | On admission the space subscribes to the `state` track in the client's source namespace | S | W | conformance: TestSourceSubscriptions; TestE2EStateSyncAndReconnect | closed |
-| C-3.3-3 | The space MUST NOT require a namespace publication (PUBLISH_NAMESPACE) before it subscribes | S | W | conformance: TestSourceSubscriptions; TestE2EPublishAudioAndPose | closed |
-| C-3.3-4 | A client MUST accept the space's subscription to every source track of its own, including for an entity that never sends | C | W |  | client harness later |
-| C-3.3-5 | A client SHOULD NOT send on a source track before it has accepted the space's subscription to it | C | W |  | client harness later |
+| C-3.3-1 | On admission the Space subscribes to the `mono-object` source track of every entity the connection instantiates | S | W | conformance: TestSourceSubscriptions; TestE2EPublishAudioAndPose | closed |
+| C-3.3-2 | On admission the Space subscribes to the `state` track in the client's source namespace | S | W | conformance: TestSourceSubscriptions; TestE2EStateSyncAndReconnect | closed |
+| C-3.3-3 | The Space MUST NOT require a namespace publication (PUBLISH_NAMESPACE) before it subscribes | S | W | conformance: TestSourceSubscriptions; TestE2EPublishAudioAndPose | closed |
+| C-3.3-4 | A client MUST accept the Space's subscription to every source track of its own, including for an entity that never sends | C | W |  | client harness later |
+| C-3.3-5 | A client SHOULD NOT send on a source track before it has accepted the Space's subscription to it | C | W |  | client harness later |
 | C-3.3-6 | A client SHOULD reject a subscription to any track that is not one of its own source tracks | C | W |  | client harness later |
 
 ### Core §4.1
@@ -81,7 +81,7 @@ file together, and the test refuses the pair when they differ.*
 | C-4.1-1 | The config is presented once, as CLIENT_SETUP parameter `0x1A5A1`, UTF-8 JSON | C | W | TestE2E* | client harness later |
 | C-4.1-2 | The config is validated against `connection.schema.json`. A violation rejects with `0x1A5A00` | S | W | conformance: TestRejectionCodes; TestParseConnectionConfigRejects | closed |
 | C-4.1-3 | At least one of `entities` and `setups` MUST be present, and both MAY be | S | W | conformance: TestRejectionCodes | closed |
-| C-4.1-4 | On failure the server terminates without completing SERVER_SETUP | S | W | conformance: TestRejectionCodes; TestWTRejectionCarriesCode | closed |
+| C-4.1-4 | On failure the Space terminates without completing SERVER_SETUP | S | W | conformance: TestRejectionCodes; TestWTRejectionCarriesCode | closed |
 | C-4.1-5 | Behaviour is identical over WebTransport and raw QUIC | S | W | conformance: TestTransportParity; wt_test.go | closed |
 | C-4.1-6 | A missing setup parameter rejects with `0x1A5A00` | S | W |  | hostile client later |
 
@@ -97,11 +97,11 @@ file together, and the test refuses the pair when they differ.*
 | C-4.2-6 | Zero-entity connections are legal and may subscribe presence, own state sink and granted sinks | S | W | conformance: TestObserver; TestResolveZeroEntityObserver, TestZeroEntityBinding | closed |
 | C-4.2-7 | An entity definition requires `id` and `name` | S | W |  | hostile client later |
 | C-4.2-8 | `quality` is 0 to 2 default 0, `redundancy` is 0 to 7 default 0, both fixed for the connection | S | W |  | hostile client later |
-| C-4.2-9 | The space SHOULD honour the sink redundancy request within policy | S | W | conformance: TestSinkRedundancy; TestSinkRedundancyEmission | closed |
+| C-4.2-9 | The Space SHOULD honour the sink redundancy request within policy | S | W | conformance: TestSinkRedundancy; TestSinkRedundancyEmission | closed |
 | C-4.2-10 | A sender MUST NOT emit an offset exceeding the declaration (uplink) | C | W | conformance: TestUplinkObserver; TestUplinkRedundancyClamp | closed |
 | C-4.2-11 | A sender MUST NOT emit an offset exceeding the declaration (sink) | S | W | conformance: TestSinkRedundancy; TestSinkRedundancyOffDefault | closed |
 | C-4.2-12 | `lockstep` on the config declares one shared frame counter across every entity source track the connection instantiates | C | W | conformance: TestUplinkLockstep | closed |
-| C-4.2-13 | The space buffers a lockstep connection's sources as one stream provisioned at the members' maximum `quality` and `redundancy` | S | X |  | with the lockstep implementation |
+| C-4.2-13 | The Space buffers a lockstep connection's sources as one stream provisioned at the members' maximum `quality` and `redundancy` | S | X |  | with the lockstep implementation |
 | C-4.2-14 | A client SHOULD NOT declare lockstep for sources captured on separate clocks | C | X |  | inspection |
 
 ### Core §4.3
@@ -125,14 +125,14 @@ file together, and the test refuses the pair when they differ.*
 |---|---|---|---|---|---|
 | C-4.4-1 | In a ticketed Space every connection MUST present a ticket. None rejects with `0x1A5A01` | S | W | conformance: TestRejectionCodes; TestE2ETicketRequired, ticketed.spec | closed |
 | C-4.4-2 | In an unticketed Space a config presenting a ticket MUST be rejected with `0x1A5A08` | S | W | conformance: TestRejectionCodes; ticketed.spec | closed |
-| C-4.4-3 | Ticketed, same `client_id` live: newest wins, incumbent severed with `0x1A5A0A` | S | W | conformance: TestSupersession; TestAdmitSupersedesSameClient, TestE2ESupersededCarriesCode | closed |
-| C-4.4-4 | Ticketed, entity id collides with a live entity not owned: reject with `0x1A5A04`, bystander never severed | S | W | conformance: TestRejectionCodes; TestAdmitTicketedRefusesCrossOwner | closed |
-| C-4.4-5 | Unticketed, any collision: newest wins, incumbent superseded wholesale | S | W | conformance: TestSupersession; TestAdmitUnticketedSupersedesCrossOwner | closed |
+| C-4.4-3 | Ticketed, and the new connection's `client_id` is in use: the new connection wins, and the existing connection is superseded with `0x1A5A0A` | S | W | conformance: TestSupersession; TestAdmitSupersedesSameClient, TestE2ESupersededCarriesCode | closed |
+| C-4.4-4 | Ticketed, and the new connection presents the id of an entity that is present and that its client id does not own: rejected with `0x1A5A04`. The existing connection is never closed | S | W | conformance: TestRejectionCodes; TestAdmitTicketedRefusesCrossOwner | closed |
+| C-4.4-5 | Unticketed, any collision on a client id or an entity id: the new connection wins, and the existing connection is superseded | S | W | conformance: TestSupersession; TestAdmitUnticketedSupersedesCrossOwner | closed |
 | C-4.4-6 | An unticketed config carries `entities`, not `setups` | S | W |  | hostile client later |
 | C-4.4-7 | Cleanup owed by a superseded connection MUST complete or cancel before the replacement's admission writes | S | W | conformance: TestSupersessionSweepOrder; TestSweepBeforeReplacementWrites | closed |
 | C-4.4-8 | Collision and capacity refusals issue from one atomic point. Capacity rejects with `0x1A5A07` | S | F | TestAdmitCapacity, TestAdmitConcurrentCollisions | fixture item later |
-| C-4.4-9 | The block refusal runs after ticket verification and before adjudication, so a blocked id never reaches supersession | S | W | conformance: TestBlocks; TestE2EBlockedReconnectCannotEvict | closed |
-| C-4.4-10 | A zero-entity connection exercises its client capability like any other (collides on client id) | S | W | conformance: TestSupersession; TestAdmitObserverCollision | closed |
+| C-4.4-9 | The check for blocks runs after ticket verification and before collisions are decided, so a blocked id never supersedes a connection | S | W | conformance: TestBlocks; TestE2EBlockedReconnectCannotEvict | closed |
+| C-4.4-10 | A connection with no entities uses its client id like any other, and collides on it | S | W | conformance: TestSupersession; TestAdmitObserverCollision | closed |
 
 ### Core §4.5
 
@@ -159,7 +159,7 @@ file together, and the test refuses the pair when they differ.*
 
 | Id | Assertion | Party | Obs | Tests | Triage |
 |---|---|---|---|---|---|
-| C-5.1-1 | Group-id increments by exactly one per packet, object-id is 0, no gaps. Pose-only packets increment too | C, S | W | conformance: TestSinkContinuity, TestUplinkObserver | closed |
+| C-5.1-1 | Group id increments by exactly one per packet, object id is 0, no gaps. Pose-only packets increment too | C, S | W | conformance: TestSinkContinuity, TestUplinkObserver | closed |
 | C-5.1-2 | Sink tracks are continuous at 200 packets per second regardless of content | S | W | conformance: TestSinkContinuity | closed |
 | C-5.1-3 | `offset = 3` MUST mean exactly 15 ms | B | X | follows from C-5.1-1 | inspection |
 | C-5.1-4 | Every fixed-width field is little-endian. Varints are RFC 9000 | B | W | golden vectors | golden vectors |
@@ -175,13 +175,13 @@ file together, and the test refuses the pair when they differ.*
 | C-5.1-14 | The uplink carries no timestamps | C | W | conformance: TestUplinkObserver | closed |
 | C-5.1-15 | Sink ts is u64 unix microseconds of the first sample when bit 6 is set, emitted on start and about once per second, and `ts(seq)` is linear at 5 ms | S | W | conformance: TestSinkContinuity; TestSinkGolden | closed |
 | C-5.1-16 | The ts anchor is per track instance and re-established after reconnect | S | W | conformance: TestSinkIdsAcrossChurn | closed |
-| C-5.1-17 | A receiver MUST NOT use sink timestamps to schedule, align or drop audio; playout is governed by the jitter buffer on fill alone, with no shared clock or presentation timestamp | C | X |  | inspection |
+| C-5.1-17 | A receiver MUST NOT use sink timestamps to schedule, align or drop audio. Playout is governed by the jitter buffer on fill alone, with no shared clock or presentation timestamp | C | X |  | inspection |
 
 ### Core §5.2
 
 | Id | Assertion | Party | Obs | Tests | Triage |
 |---|---|---|---|---|---|
-| C-5.2-1 | An uplink reconnect is a new track instance and group-ids restart at 0 | C | W | conformance: TestUplinkObserver | closed |
+| C-5.2-1 | A reconnect on the uplink is a new track instance and group ids restart at 0 | C | W | conformance: TestUplinkObserver | closed |
 | C-5.2-2 | Sink ids start at 0 when rendering starts and run across subscriber churn. A joining subscription attaches at the current id | S | W | conformance: TestSinkIdsAcrossChurn | closed |
 | C-5.2-3 | All per-track receiver state is scoped to the (session, track) instance and resets with it | C, S | W |  | client harness later |
 | C-5.2-4 | On a lockstep connection every member emits at every frame (flags `0x00` when it has nothing), the counters never diverge, and all restart at 0 together | C | W | conformance: TestUplinkLockstep | closed |
@@ -190,7 +190,7 @@ file together, and the test refuses the pair when they differ.*
 
 | Id | Assertion | Party | Obs | Tests | Triage |
 |---|---|---|---|---|---|
-| C-5.3-1 | The three layouts are as given, and every section after flags is present iff its bit says so | B | W | golden vectors | golden vectors |
+| C-5.3-1 | The three layouts are as given, and every section after flags is present if and only if its bit says so | B | W | golden vectors | golden vectors |
 | C-5.3-2 | A mono-object packet carries one 5 ms mono Opus frame at 48 kHz. Flags `0x00` is legal and advances the sequence | B | W | conformance: TestUplinkObserver | closed |
 | C-5.3-3 | A binaural packet carries one 5 ms stereo Opus frame | S | W |  | acoustic harness later |
 | C-5.3-4 | `ambi2` is 9 and `ambi3` is 16 uncoupled mono streams in one RFC 7845 multistream packet, ACN order, SN3D | S | W | conformance: TestSinkOfferingAtOrder3; TestE2EAmbi3AtOrder3 | closed |
@@ -205,25 +205,25 @@ file together, and the test refuses the pair when they differ.*
 | C-6.1-4 | The store is flat. Clearing a parent removes nothing | S | W | conformance: TestSeqAndFlatStore | closed |
 | C-6.1-5 | Clients MUST ignore an op whose seq is at or below the current one for that key | C | W | TestResurrectionGuard, store.test.ts | client harness later |
 | C-6.1-6 | Each op of a group is judged alone. A refused op is dropped and the other ops of the group are applied | S | W | conformance: TestGroupIsNotATransaction; TestGroupRefusedOpDroppedAlone | closed |
-| C-6.1-7 | A group is never refused for its size. The server MAY deliver a written group as several consecutive groups | S | W | conformance: TestGroupIsNotATransaction; TestClientGroupOverCapIsSplit, TestServerWriteCaps | closed |
+| C-6.1-7 | A group is never refused for its size. The Space MAY deliver a written group as several consecutive groups | S | W | conformance: TestGroupIsNotATransaction; TestClientGroupOverCapIsSplit, TestServerWriteCaps | closed |
 
 ### Core §6.2
 
 | Id | Assertion | Party | Obs | Tests | Triage |
 |---|---|---|---|---|---|
-| C-6.2-1 | Upstream ops carry no seq. The server assigns on acceptance | B | W | conformance: TestSeqAndFlatStore; 'upstream ops without seq' (TS) | closed |
+| C-6.2-1 | Upstream ops carry no seq. The Space assigns on acceptance | B | W | conformance: TestSeqAndFlatStore; 'upstream ops without seq' (TS) | closed |
 | C-6.2-2 | An accepted op is echoed with its seq on the writer's own state sink | S | W | conformance: TestStateEchoAndReconnect; TestEchoCorners | closed |
 | C-6.2-3 | Silent drop on parse failure | S | W | TestSilentDrops | hostile client later |
 | C-6.2-4 | Silent drop on key grammar or 512-byte violation | S | W | TestSilentDrops | hostile client later |
 | C-6.2-5 | Silent drop on value over 64 KiB | S | W | TestSilentDrops | hostile client later |
 | C-6.2-6 | *Retired 2026-12-08*, MUST NOT be reused (formerly: silent drop on group over cap) | S | X |  | inspection |
 | C-6.2-7 | Silent drop when denied by role or permission rules | S | W | TestSilentDrops | hostile client later |
-| C-6.2-8 | Silent drop when the op arrives after the disconnect sweep has begun. A superseded connection's in-flight writes are never applied for the successor | S | W | TestSweptGenerationWriteDropped | hostile client later |
+| C-6.2-8 | Silent drop when the op arrives after the sweep of its connection has begun. Writes of a superseded connection still in transit are never applied for the connection that replaces it | S | W | TestSweptGenerationWriteDropped | hostile client later |
 | C-6.2-9 | A write under a `set` or `clear` grant without `read` is applied and its echo dropped | S | W | TestEchoCorners | hostile client later |
 | C-6.2-10 | A write outside the subscribed prefixes produces no echo on that connection | S | W | TestOutOfScopeAdvancesLiveFrontier | hostile client later |
 | C-6.2-11 | Clients SHOULD subscribe to what they write | C | X |  | inspection |
 | C-6.2-12 | Silent drop when the key matches no write grant | S | W | TestSilentDrops | hostile client later |
-| C-6.2-13 | A server SHOULD record a warning for each op it drops, for the operator | S | X | TestSilentDrops, TestGroupRefusedOpDroppedAlone | inspection |
+| C-6.2-13 | A Space SHOULD record a warning for each op it drops, for the operator | S | X | TestSilentDrops, TestGroupRefusedOpDroppedAlone | inspection |
 
 ### Core §6.3
 
@@ -242,17 +242,17 @@ file together, and the test refuses the pair when they differ.*
 | C-6.4-2 | Access scopes match exact key or dot-extended prefix, with a trailing dot stripped | S | W | TestScopeMatches | hostile client later |
 | C-6.4-3 | The empty scope is the universal grant | S | W | TestScopeMatches | hostile client later |
 | C-6.4-4 | A `*` segment matches exactly one identifier segment | S | W | TestScopeMatches | hostile client later |
-| C-6.4-5 | Wildcards are legal only in server-expanded rules. Ticket permissions remain literal | S | W |  | hostile client later |
+| C-6.4-5 | Wildcards are legal only in rules that the Space expands. Ticket permissions remain literal | S | W |  | hostile client later |
 
 ### Core §6.5
 
 | Id | Assertion | Party | Obs | Tests | Triage |
 |---|---|---|---|---|---|
-| C-6.5-1 | On subscribe the server answers with exactly one of delta or snapshot | S | W |  | raw layer later |
+| C-6.5-1 | On subscribe the Space answers with exactly one of delta or snapshot | S | W |  | raw layer later |
 | C-6.5-2 | A delta carries only the latest op per in-scope key with seq above the cursor, compacted, groups not preserved | S | W | conformance: TestStateEchoAndReconnect; TestSimReconnectDelta | closed |
 | C-6.5-3 | A snapshot carries per-key seqs and never contains tombstones | S | W |  | raw layer later |
 | C-6.5-4 | On snapshot the client discards its local store across subscribed prefixes and adopts it | C | W | TestSnapshotDeletionRule | client harness later |
-| C-6.5-5 | The server MUST snapshot when it cannot prove a delta complete, and MAY otherwise | S | W | TestCatchUpNeverLeaksPastH | raw layer later |
+| C-6.5-5 | The Space MUST snapshot when it cannot prove a delta complete, and MAY otherwise | S | W | TestCatchUpNeverLeaksPastH | raw layer later |
 | C-6.5-6 | Every catch-up closes with a frontier carrying an explicit `(epoch, seq)`, inclusive | S | W | TestEmptyDeltaYieldsFrontier | raw layer later |
 | C-6.5-7 | Frontiers are emitted periodically during live operation | S | W |  | raw layer later |
 | C-6.5-8 | Delivery is live-first. Live ops flow immediately and catch-up streams alongside, uncoordinated | S | W |  | raw layer later |
@@ -267,7 +267,7 @@ file together, and the test refuses the pair when they differ.*
 | C-6.6-1 | The cursor `(epoch, seq, set-hash)` is persisted atomically and never ahead of the persisted store | C | X | TestPersistRoundTrip | inspection |
 | C-6.6-2 | A client that does not persist its store MUST NOT persist a cursor | C | W |  | client harness later |
 | C-6.6-3 | No cursor is persisted before the first catch-up frontier has been applied | C | W | conformance: TestStateEchoAndReconnect; TestCursorNotBeforeFirstCatchUpFrontier | closed |
-| C-6.6-4 | Epoch is 8 opaque bytes compared for equality. The server mints a new one whenever continuity is unprovable | S | F | TestEpochChange, TestSimCrashMidCatchUp | fixture item later |
+| C-6.6-4 | Epoch is 8 opaque bytes compared for equality. The Space makes a new one whenever continuity is unprovable | S | F | TestEpochChange, TestSimCrashMidCatchUp | fixture item later |
 | C-6.6-5 | Set-hash is SHA-256 over the canonical prefix encoding | B | W | TestSetHashDefinition | hostile client later |
 | C-6.6-6 | With frontiers on both paths the client persists the maximum seq per epoch | C | W |  | client harness later |
 | C-6.6-7 | Tombstones are flushed after a TTL. Neither TTL nor watermark is advertised, and clients handle either response | S, C | F | TestGCFlushMovesWatermark | fixture item later |
@@ -288,16 +288,16 @@ file together, and the test refuses the pair when they differ.*
 |---|---|---|---|---|---|
 | C-6.7-1 | The subscribe parameter is KVP `0x1A5A3` with the given layout | B | W | TestSubscribeParamsGolden | hostile client later |
 | C-6.7-2 | Every varint in the parameter MUST be minimal | C | W | TestSubscribeParamsRejects | hostile client later |
-| C-6.7-3 | A server MUST reject a non-canonical prefix set (duplicated, unsorted, non-minimal) or a non-minimal cursor seq | S | W | TestSubscribeParamsRejects, TestCanonicalPrefixes | hostile client later |
+| C-6.7-3 | A Space MUST reject a non-canonical prefix set (duplicated, unsorted, non-minimal) or a non-minimal cursor seq | S | W | TestSubscribeParamsRejects, TestCanonicalPrefixes | hostile client later |
 | C-6.7-4 | A fresh client sends flags 0 and omits the cursor block | C | W |  | client harness later |
 | C-6.7-5 | Message encodings for `set`, `clear`, `group`, `frontier`, `begin` are as given, and groups do not nest | B | W | TestStateGolden, TestStateParseRejects | hostile client later |
 | C-6.7-6 | Implementations MUST select the layout by track direction | B | W | TestStateDirectionMatters | hostile client later |
 | C-6.7-7 | `begin` opens a catch-up closed by a `frontier`, and snapshot entries are `set`s with seqs | S | W |  | hostile client later |
-| C-6.7-8 | The server SHOULD preserve a written group's boundaries in live delivery and never in catch-up | S | W | TestGroupDeliveredWhole | raw layer later |
+| C-6.7-8 | The Space SHOULD preserve a written group's boundaries in live delivery and never in catch-up | S | W | TestGroupDeliveredWhole | raw layer later |
 | C-6.7-9 | Clients MUST NOT depend on group boundaries | C | W |  | client harness later |
-| C-6.7-10 | Each subscription instance is a fresh MoQ group. Subgroup 0 carries live ops and periodic frontiers, subgroup 1 the catch-up. Object-ids increment within each subgroup | S | W | 'catch-up ordering errors' (TS) | hostile client later |
+| C-6.7-10 | Each subscription instance is a fresh MoQ group. Subgroup 0 carries live ops and periodic frontiers, subgroup 1 the catch-up. Object ids increment within each subgroup | S | W | 'catch-up ordering errors' (TS) | hostile client later |
 | C-6.7-11 | The source track is one group, one subgroup, ordered ops | C | W |  | client harness later |
-| C-6.7-12 | Clients MAY identify the lane by subgroup id | C | X |  | inspection |
+| C-6.7-12 | The subgroup id identifies the path, and a client MAY depend on that | C | X |  | inspection |
 
 ### Core §7
 
@@ -311,9 +311,9 @@ file together, and the test refuses the pair when they differ.*
 | C-7-6 | Indexes are defined by keyframes. A keyframe is one or more chunks, each with `first` | S, C | W | conformance: TestPresence; TestAuthorKeyframeChunking, TestRosterChunkedKeyframe | closed |
 | C-7-7 | Generation increments only on membership change | S | W | conformance: TestPresenceGeneration | closed |
 | C-7-8 | A delta whose gen does not match the last keyframe MUST be discarded | C | W | TestRosterStaleGenerationDiscarded | client harness later |
-| C-7-9 | The server SHOULD emit a keyframe immediately on membership change | S | W | conformance: TestPresenceGeneration | closed |
+| C-7-9 | The Space SHOULD emit a keyframe immediately on membership change | S | W | conformance: TestPresenceGeneration | closed |
 | C-7-10 | All per-index state resets on gen change | C | W | TestRosterGenerationChangeResets | client harness later |
-| C-7-11 | Records are latest-wins by group-id per index | C | W | TestRosterLatestWinsByGroupID, TestRosterLateKeyframeChunkDoesNotRewind | client harness later |
+| C-7-11 | Records are latest-wins by group id per index | C | W | TestRosterLatestWinsByGroupID, TestRosterLateKeyframeChunkDoesNotRewind | client harness later |
 | C-7-12 | Departure is keyframe absence. Deltas never signal departure | S, C | W | conformance: TestPresence | closed |
 | C-7-13 | An unknown index in a delta is ignored | C | W | TestRosterUnknownIndexIgnored | client harness later |
 | C-7-14 | The index is never authoritative and may change across generations | C | X |  | inspection |
@@ -343,7 +343,7 @@ file together, and the test refuses the pair when they differ.*
 | Id | Assertion | Party | Obs | Tests | Triage |
 |---|---|---|---|---|---|
 | P-2-1 | Five roles exist. Absent or empty roles, and every unticketed connection, grant exactly `audience` | S | W | conformance: TestBlocks; TestDefaultRoles | closed |
-| P-2-2 | A role name outside the vocabulary rejects with `0x1A5A01` | S | W | conformance: TestRejectionCodes; TestValidRoles | closed |
+| P-2-2 | A role name outside the five rejects with `0x1A5A01` | S | W | conformance: TestRejectionCodes; TestValidRoles | closed |
 | P-2-3 | `audience` writes `attrs.*`, `mute.*`, `solo.*` on its own entities only | S | W | TestRulesFor, TestComposeAgainstProfileText | hostile client later |
 | P-2-4 | `audience` reads `lasa.entity.` and `lasa.space.`, never `lasa.client.` | S | W | conformance: TestAdmissionKeysAndSweep; TestParseOpTable | closed |
 | P-2-5 | `presenter` may carry ad-hoc entities in the config | S | W | conformance: TestRoles; TestAdHocPermitted | closed |
@@ -359,17 +359,17 @@ file together, and the test refuses the pair when they differ.*
 
 | Id | Assertion | Party | Obs | Tests | Triage |
 |---|---|---|---|---|---|
-| P-3-1 | Connection-scoped keys are swept at disconnect with ordinary `clear` ops, immediately, no grace | S | W | conformance: TestAdmissionKeysAndSweep; TestE2EDepartureSweep | closed |
-| P-3-2 | The server SHOULD clear the existence marker first or in the same group | S | W | TestSweepMarkerFirstGroup | raw layer later |
+| P-3-1 | Connection-scoped keys are swept with ordinary `clear` ops when the connection ends, immediately, with no grace period | S | W | conformance: TestAdmissionKeysAndSweep; TestE2EDepartureSweep | closed |
+| P-3-2 | The Space SHOULD clear the existence marker first or in the same group | S | W | TestSweepMarkerFirstGroup | raw layer later |
 | P-3-3 | Claim record presence equals connectedness | S | W | conformance: TestAdmissionKeysAndSweep | closed |
 | P-3-4 | Space-scoped keys survive reconnects | S | W | conformance: TestSpaceScopedSurvives | closed |
-| P-3-5 | Servers SHOULD durably persist `lasa.space.*` across restarts | S | F |  | fixture item later |
+| P-3-5 | A Space SHOULD durably persist `lasa.space.*` across restarts | S | F |  | fixture item later |
 
 ### Base profile §4
 
 | Id | Assertion | Party | Obs | Tests | Triage |
 |---|---|---|---|---|---|
-| P-4-1 | Source is audible to sink iff they share at least one unmuted channel | S | W | server repo engine tests (acoustic harness later) | acoustic harness later |
+| P-4-1 | Source is audible to sink if and only if they share at least one unmuted channel | S | W | server repo engine tests (acoustic harness later) | acoustic harness later |
 | P-4-2 | Omitted or empty `heard-in` or `hears` becomes `["main"]`, materialised at admission | S | W | conformance: TestAdmissionKeysAndSweep | closed |
 | P-4-3 | Gain composes multiplicatively with the highest channel gain, unset counting as identity | S | W | server repo engine tests (acoustic harness later) | acoustic harness later |
 | P-4-4 | The lowest set channel attenuation replaces the source's, otherwise the source's applies | S | W | server repo engine tests (acoustic harness later) | acoustic harness later |
@@ -379,29 +379,29 @@ file together, and the test refuses the pair when they differ.*
 | Id | Assertion | Party | Obs | Tests | Triage |
 |---|---|---|---|---|---|
 | P-5-1 | `space.entity.muted` silences a source in every render and never the connection | S | W | acoustic harness later | acoustic harness later |
-| P-5-2 | A `client.blocked` or `role.blocked` value of 0 is forever, otherwise until that unix-seconds time | S | W | conformance: TestBlocks; TestE2EBlockedAtConnect | closed |
-| P-5-3 | Setting a block terminates any live matching connection with `0x1A5A06` | S | W | conformance: TestBlocks; TestE2EBlockedWhileLive | closed |
-| P-5-4 | A block gates admission until expiry | S | W | conformance: TestBlocks; TestE2EBlockedAtConnect, TestE2ERoleBlockedAudienceDefault | closed |
+| P-5-2 | A `client.blocked` or `role.blocked` value of 0 never expires, otherwise until that unix-seconds time | S | W | conformance: TestBlocks; TestE2EBlockedAtConnect | closed |
+| P-5-3 | Setting a block ends every connection that matches and is connected, with `0x1A5A06` | S | W | conformance: TestBlocks; TestE2EBlockedWhileLive | closed |
+| P-5-4 | A block refuses admission to matching connections until it expires | S | W | conformance: TestBlocks; TestE2EBlockedAtConnect, TestE2ERoleBlockedAudienceDefault | closed |
 | P-5-5 | Admin is unblockable, and `role.blocked.admin` has no effect | S | W | conformance: TestBlocks | closed |
 
 ### Base profile §6
 
 | Id | Assertion | Party | Obs | Tests | Triage |
 |---|---|---|---|---|---|
-| P-6-1 | `lasa.client.{id}` is set at admission before any entity group and swept at disconnect, value `true` | S | W |  | inspection |
+| P-6-1 | `lasa.client.{id}` is set at admission before the admission writes of any entity and swept when the connection ends, value `true` | S | W |  | inspection |
 | P-6-2 | `lasa.client.{id}` is in no role's read scope and clients never receive it | S | W | conformance: TestAdmissionKeysAndSweep | closed |
 | P-6-3 | Consumers MUST NOT depend on the client record beyond presence | C | X |  | inspection |
-| P-6-4 | `lasa.entity.{id}` is server-written only, value the owning client id | S | W | conformance: TestAdmissionKeysAndSweep | closed |
+| P-6-4 | `lasa.entity.{id}` is written by the Space only, value the owning client id | S | W | conformance: TestAdmissionKeysAndSweep | closed |
 | P-6-5 | All other keys under an entity prefix MUST be ignored while its marker is absent | C | W |  | client harness later |
-| P-6-6 | `name` is server-written from config and immutable | S | W | conformance: TestStateEchoAndReconnect | closed |
+| P-6-6 | `name` is written by the Space from config and immutable | S | W | conformance: TestStateEchoAndReconnect | closed |
 | P-6-7 | `attrs.*` are owner-writable at runtime. `signed-attrs.*` come from the ticket and are immutable | S | W | conformance: TestAttrs | closed |
 | P-6-8 | Admission always writes at least one `heard-in` and one `hears` key | S | W | conformance: TestAdmissionKeysAndSweep | closed |
 | P-6-9 | `render.*` defaults and ranges are as tabled | S | X |  | inspection |
 | P-6-10 | A head-frame entity's own sink subscription is refused | S | W | conformance: TestHeadFrameSinkRefused | closed |
 | P-6-11 | Head-frame entities are absent from ambisonic sinks and render in binaural only | S | W | acoustic harness later | acoustic harness later |
-| P-6-12 | `dof` is enforced at ingest, and presence reflects the enforced pose | S | W | conformance: TestPoseRules; head_test.go (server repo) | closed |
+| P-6-12 | `dof` is enforced when poses arrive, and presence reflects the enforced pose | S | W | conformance: TestPoseRules; head_test.go (server repo) | closed |
 | P-6-13 | `initial-pose` is the entity's pose until the first accepted packet pose, and is never materialised into state | S | W | conformance: TestPoseRules | closed |
-| P-6-14 | Mute is bidirectional, solo wins over mute, space mute sits above both | S | W | server repo engine tests (acoustic harness later) | acoustic harness later |
+| P-6-14 | Mute is bidirectional, solo wins over mute, the moderation mute on the Space takes precedence over both | S | W | server repo engine tests (acoustic harness later) | acoustic harness later |
 | P-6-15 | Mute and solo reset on reconnect | S | W | conformance: TestMuteResetOnReconnect; follows from P-3-1 | closed |
 
 ### Base profile §7
@@ -416,7 +416,7 @@ file together, and the test refuses the pair when they differ.*
 | Class | Count |
 |---|---|
 | Assertions | 229 |
-| Server party (S alone or with another) | 174 |
+| Space party (S alone or with another) | 174 |
 | Client party (C alone or with another) | 50 |
 | Wire-observable (W) | 200 |
 | Needs fixture (F) | 10 |
@@ -438,13 +438,13 @@ file together, and the test refuses the pair when they differ.*
 | golden vectors | 6 |
 | with the lockstep implementation | 1 |
 
-"Closed" means a test in this package exercises the row from the
+"Closed" means a test in this package tests the row from the
 wire on the reference, both transports. "Raw layer later" rows need
-the two state lanes (begin, frontier, subgroup ids), which the polite
+the two state paths (begin, frontier, subgroup ids), which the polite
 client hides but which are not refusals. "Golden vectors" rows are
 codec layouts held byte-identical across Go and TypeScript by
 `typescript/tests/vectors/lasa-wire.json`. "Hostile client later" rows
 are refusals and codec rules that only a raw MoQ client can provoke.
 "Client harness later" rows are client obligations the permissive
-server tests. "Polite client, open" rows are server obligations the
+server tests. "Polite client, open" rows are obligations of the Space the
 existing client could reach and nobody has written the test for yet.
