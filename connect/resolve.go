@@ -18,7 +18,7 @@ type ResolvedEntity struct {
 	// at least two entities: this entity's position in the set and
 	// the set's size (lasa-core.md §4.2). nil otherwise. The backend
 	// creates one buffer per set, provisioned at the members' maximum
-	// quality and redundancy (plan/lockstep.md §4.6).
+	// quality and redundancy.
 	Lockstep *LockstepMember
 }
 

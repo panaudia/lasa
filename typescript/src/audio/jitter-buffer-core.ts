@@ -1,9 +1,8 @@
 /**
  * jitter-buffer-core.ts — the v4 jitter buffer (envelope sensing + placement
- * servo), ported from the Go `panaudia-engine/buffers/jitter_buffer.go`
- * (design: `panaudia-engine/plan/jitter-v4-design.md`; port plan:
- * `panaudia-engine/plan/jitter-v4-ts-port.md`). Supersedes the v3
- * correction-counting core that previously lived in this file.
+ * servo), ported from the Go `panaudia-engine/buffers/jitter_buffer.go`.
+ * Supersedes the v3 correction-counting core that previously lived in
+ * this file.
  *
  * Architecture (design §2–§7): a sensing window feeds two fill views — the
  * VIRTUAL signal (wp − R·tick, actuation-invariant: the clean view of the

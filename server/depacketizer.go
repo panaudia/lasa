@@ -1,9 +1,8 @@
 package server
 
 // The Depacketizer — the §5.1/§5.2 receiver state machine as a shared
-// utility (design: plan/panaudia-server-design.md §3; it is the
-// "decoded-handler convenience wrapper" the SPI doc anticipated, grown
-// to its full responsibilities). It wraps a Receiver and implements
+// utility (the decoded-handler convenience wrapper over the SPI,
+// grown to its full responsibilities). It wraps a Receiver and implements
 // EntityHandler: raw datagram payloads in; parsed frames and loss
 // declarations out, in strict stream order — the order a stateful
 // decoder requires.

@@ -1,6 +1,6 @@
 /**
- * Step-5 browser latency harness — the TS-client rows for
- * lasa/plan/latency-baseline.md. Two measurements in one run, both
+ * Browser latency harness — the TS-client rows of the latency baseline
+ * ledger. Two measurements in one run, both
  * detected in the playout worklet's RENDERED output via fine-grained
  * stats windows (statsEvery=6 ≈ 16 ms — the measurement resolution),
  * so results are to the render point and exclude only the device DAC

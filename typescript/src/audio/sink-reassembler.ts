@@ -1,6 +1,5 @@
 /**
- * The sink-track FEC reassembler (panaudia-engine plan/sink-redundancy.md,
- * piece 2) — TS port of the Go reference (panaudia-bridge
+ * The sink-track FEC reassembler — TS port of the Go reference (panaudia-bridge
  * bridge/reassembler.go). Sits between MoQ receive and the playout
  * jitter buffer when the entity declared redundancy > 0; the redundant
  * payload is split from the packet BEFORE WebCodecs decode (the u16

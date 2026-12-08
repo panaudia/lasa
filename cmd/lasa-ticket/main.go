@@ -1,7 +1,6 @@
 // Command lasa-ticket creates keys, mints and checks LASA tickets
 // (lasa-core.md §4.3). It is built on the connect package the server
 // verifies with, so a ticket this tool verifies is one the server admits.
-// Decision record: lasa-planning/plan/ticket-cli.md.
 //
 // Usage:
 //

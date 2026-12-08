@@ -1,12 +1,69 @@
-# Conformance matrix: diagnostics rows
+# Conformance matrix: diagnostics
 
-*Parked on 2026-12-08. These are the `D-*` rows that `matrix.md`
-carried for `lasa-diagnostics.md`, removed from it when that document
-left the main branch ahead of its implementation. `matrix_test.go`
-does not read this file. When the diagnostics document returns, move
-these rows back into `matrix.md`, add the document to the test's file
-list, and recount the totals there. The columns and conventions are
-those of `matrix.md`.*
+*Parked on 2026-12-08. This file holds everything `matrix.md` carried
+for the diagnostics document (`lasa-diagnostics.md`, the two `debug`
+tracks), which left the main branch ahead of its implementation.
+`matrix_test.go` does not read this file. The columns and conventions
+are those of `matrix.md`, plus the Debug column described below.*
+
+There are two parts. The first is the Debug column that every table
+in `matrix.md` used to carry, kept here as one table. The second is
+the `D-*` rows, the diagnostics document's own assertions.
+
+To restore both when the diagnostics document returns: move the `D-*`
+sections back into `matrix.md`, put the Debug column back from the
+table below, add the document to the file list in `matrix_test.go`,
+and recount the totals.
+
+## Debug corroboration of core and base profile rows
+
+The Debug column named the debug-track event or sample that
+corroborates an assertion. An assertion passes on its wire effect and
+never on a debug message alone. Rows of `matrix.md` not listed here
+had an empty Debug cell.
+
+| Id | Assertion | Debug |
+|---|---|---|
+| C-3-2 | A Space MUST offer `binaural` and `ambi2` for every entity that has a sink | subscribe.rejected(no-such-track) |
+| C-3-5 | A subscription to a sink that does not exist is refused | subscribe.rejected(no-such-track) |
+| C-3.1-1 | The subscribe authorization table: owner (plus profile grants) for entity sinks, own client only for state sinks, anyone for presence, the space only for sources | subscribe.rejected(unauthorized) |
+| C-3.1-2 | A client MAY announce only its own `source` namespaces. An out-of-binding subscribe or announce MUST be rejected | subscribe.rejected(unauthorized) |
+| C-3.2-1 | The server renders a sink only while at least one subscription is active | sample entity.render |
+| C-4.2-10 | A sender MUST NOT emit an offset exceeding the declaration (uplink) | sample entity.ingest discarded(offset-over-declaration) |
+| C-5.1-7 | A receiver MUST discard packets with unknown bits set | sample entity.ingest discarded(reserved-bits) |
+| C-5.1-8 | Bit 2 clear with a nonzero offset is discarded | sample entity.ingest discarded(offset-without-flag) |
+| C-5.1-9 | Bit 2 set with a zero offset is discarded | sample entity.ingest discarded(zero-offset) |
+| C-6.1-3 | Group op count is capped. An over-cap group is dropped whole, never partially applied | write.dropped(group-cap) |
+| C-6.2-3 | Silent drop on parse failure | write.dropped(parse) |
+| C-6.2-4 | Silent drop on key grammar or 512-byte violation | write.dropped(key) |
+| C-6.2-5 | Silent drop on value over 64 KiB | write.dropped(value) |
+| C-6.2-6 | Silent drop on group over cap | write.dropped(group-cap) |
+| C-6.2-7 | Silent drop when denied by role or permission rules | write.dropped(denied) |
+| C-6.2-8 | Silent drop when the op arrives after the disconnect sweep has begun. A superseded connection's in-flight writes are never applied for the successor | write.dropped(swept) |
+| C-6.2-9 | A write under a `set` or `clear` grant without `read` is applied and its echo dropped | write.unechoed(no-read) |
+| C-6.2-10 | A write outside the subscribed prefixes produces no echo on that connection | write.unechoed(out-of-scope) |
+| C-6.2-12 | Silent drop when the key matches no write grant | write.dropped(no-grant) |
+| C-6.3-3 | `[""]` subscribes to everything. An empty set is a protocol error | subscribe.rejected(empty-set) |
+| C-6.5-1 | On subscribe the server answers with exactly one of delta or snapshot | sample subscription.state |
+| C-6.5-5 | The server MUST snapshot when it cannot prove a delta complete, and MAY otherwise | sample subscription.state |
+| C-6.6-8 | Gate 1: epoch mismatch snapshots | sample subscription.state gate=1 |
+| C-6.6-9 | Gate 2: set-hash mismatch snapshots | sample subscription.state gate=2 |
+| C-6.6-10 | Gate 3: seq below the watermark snapshots | sample subscription.state gate=3 |
+| C-6.6-11 | Gate 4: unprovable visibility since the cursor snapshots | sample subscription.state gate=4 |
+| C-6.6-12 | Gate 5: seq ahead of head at the same epoch snapshots | sample subscription.state gate=5 |
+| C-6.6-13 | Gate 6: otherwise delta, or snapshot at discretion | sample subscription.state gate=6 |
+| C-6.6-14 | A fresh client presents nothing and lands on snapshot | sample subscription.state gate=0 |
+| C-6.6-15 | A mid-session visibility change terminates the state subscription via MoQ termination, keeping session and audio up | state.terminated(visibility-change) |
+| C-6.7-3 | A server MUST reject a non-canonical prefix set (duplicated, unsorted, non-minimal) or a non-minimal cursor seq | subscribe.rejected(non-canonical) |
+| P-2-1 | Five roles exist. Absent or empty roles, and every unticketed connection, grant exactly `audience` | sample session roles |
+| P-2-3 | `audience` writes `attrs.*`, `mute.*`, `solo.*` on its own entities only | write.dropped(denied) |
+| P-2-10 | An out-of-range value is accepted, echoed and delivered, then ignored by consumers | value.ignored(out-of-range) |
+| P-4-2 | Omitted or empty `heard-in` or `hears` becomes `["main"]`, materialised at admission | sample session entities |
+| P-6-8 | Admission always writes at least one `heard-in` and one `hears` key | sample session entities |
+| P-6-10 | A head-frame entity's own sink subscription is refused | subscribe.rejected(no-such-track) |
+| P-6-12 | `dof` is enforced at ingest, and presence reflects the enforced pose | sample entity.ingest pose-ignored |
+
+## Diagnostics rows
 
 ### Diagnostics §1 Conventions
 

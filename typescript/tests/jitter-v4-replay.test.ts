@@ -1,6 +1,5 @@
 /**
- * jitter-v4-replay.test.ts — fixture-equality replay of the ported v4 core
- * (plan/jitter-v4-ts-port.md phase 3).
+ * jitter-v4-replay.test.ts — fixture-equality replay of the ported v4 core.
  *
  * The Go jitterlab exported canonical traces (panaudia-engine
  * jitterlab/export.go, `TestExportTraces`; regenerate with

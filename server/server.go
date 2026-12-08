@@ -1,7 +1,7 @@
 // Package server is the LASA transport shell: a self-contained MoQ server
 // (over the forked moqtransport) that authenticates Connection Configs,
 // routes tracks, runs the state engine and presence machinery, and drives
-// an embedder through the Backend SPI (plan/server-spi.md).
+// an embedder through the Backend SPI (spi.go).
 package server
 
 import (
@@ -35,8 +35,7 @@ type Config struct {
 	// SampleEpoch maps a sink frame's sample timestamp to unix-epoch
 	// microseconds for the informational §5.1 wire anchors. The server's
 	// one wall-clock read lives behind this closure (the embedder and
-	// the audio paths are wall-clock-free; see
-	// plan/panaudia-server-design.md §1). nil disables anchor emission.
+	// the audio paths are wall-clock-free). nil disables anchor emission.
 	SampleEpoch func(sampleTS uint64) uint64
 
 	// TicketKeys verifies tickets; AllowUnticketed runs the space

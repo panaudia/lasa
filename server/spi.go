@@ -4,7 +4,7 @@ import (
 	"github.com/panaudia/lasa/connect"
 )
 
-// Backend is the SPI the embedder implements (plan/server-spi.md). One
+// Backend is the SPI the embedder implements. One
 // Space = one space id = one engine. No method carries a space id: a
 // multi-space embedder instantiates one Backend per space.
 type Backend interface {

@@ -1,5 +1,5 @@
 /**
- * The lockstep guard (plan/lockstep.md, TypeScript deferral): the
+ * The lockstep guard (the TypeScript deferral of lockstep): the
  * client carries the declaration but cannot honour it for more than
  * one entity, so connect refuses that shape before a worker exists.
  */

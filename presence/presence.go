@@ -2,8 +2,7 @@
 // (lasa-core.md §7): generations, implicit index assignment, keyframe
 // chunking, and delta emission. It is deliberately transport-free — a
 // Sender is one function — so the same machinery serves the in-process
-// server shell today and a decomposed presence composer later
-// (plan/decomposition-seams.md).
+// server shell today and a decomposed presence composer later.
 //
 // The presence wire format has a single author by design (the generation
 // byte and implicit indexes only work with one roster owner); one Author

@@ -2,7 +2,7 @@
 // machinery (lasa-core.md §6.5–6.6): the local store, the catch-up window
 // with the reference apply-live-with-transient-tombstones strategy, and
 // cursor persistence honouring "never ahead of the persisted store"
-// (invariant F7 of plan/state-engine-design.md: no cursor until the
+// (no cursor until the
 // subscription's first catch-up frontier is applied).
 package clientstore
 

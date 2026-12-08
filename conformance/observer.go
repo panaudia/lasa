@@ -12,8 +12,7 @@ import (
 	"github.com/panaudia/lasa/wire"
 )
 
-// Observer is the permissive server's receiving half
-// (plan/conformance-suite.md §2.4, step 4): a space that admits a
+// Observer is the permissive server's receiving half: a space that admits a
 // client under test, subscribes its source tracks, and records what
 // the client sent against the §5.1 sender rules. It sits behind the
 // reference shell's SPI, so admission, subscription and datagram

@@ -20,8 +20,7 @@ type sinkManager struct {
 	// decl is the effective sink-redundancy offset per live entity
 	// (declared by the entity, filtered through Config.SinkRedundancy
 	// at admission; absent = no emission). Read at render start —
-	// emission policy is static per session (lasa-core.md §4.2;
-	// plan/sink-redundancy.md v1).
+	// emission policy is static per session (lasa-core.md §4.2).
 	declMu sync.Mutex
 	decl   map[string]uint8
 }

@@ -2,7 +2,7 @@
  * ramp-ledger.ts — TS port of the jitterlab black-box measurement chain
  * (panaudia-engine/jitterlab: signal.go + ledger.go + the runner's
  * gap/conceal attribution), for replaying exported trace fixtures against
- * the ported v4 core (plan/jitter-v4-ts-port.md phase 3).
+ * the ported v4 core.
  *
  * The buffer under test is never asked what it did — everything is
  * measured from its output via the self-describing ramp signal: stream

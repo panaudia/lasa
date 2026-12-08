@@ -9,7 +9,7 @@ import (
 	"github.com/panaudia/lasa/wire"
 )
 
-// stubBackend is the in-repo test embedder (plan/server-spi.md): it
+// stubBackend is the in-repo test embedder: it
 // decodes ingress into per-entity pose/audio state, feeds the presence
 // collector, renders counter frames on sinks, and admits everything.
 // attach() wires the server's collector after construction.

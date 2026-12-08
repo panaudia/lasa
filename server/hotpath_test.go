@@ -13,7 +13,7 @@ type fakePublisher struct{ moqtransport.Publisher }
 
 func (fakePublisher) SendDatagram(moqtransport.Object) error { return nil }
 
-// The step-5 acceptance check from plan/server-spi.md: WriteFrame — the
+// The SPI hot-path acceptance check: WriteFrame — the
 // egress hot path — must not allocate at steady state. (The ingress path
 // is the fork's DatagramReceiveHandler plus one atomic map read in
 // onDatagram; its allocation freedom is asserted in the fork's own

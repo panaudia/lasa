@@ -4,8 +4,7 @@
 //
 // Byte order: QUIC variable-length integers are big-endian by definition
 // (RFC 9000 §16); all fixed-width multi-byte fields (u16, u64, f32, i16)
-// are little-endian, carrying forward the rule pinned in the v1 spec
-// (lasa.md §2.1).
+// are little-endian (lasa-core.md §5.1).
 //
 // Decoders distinguish two failure modes: ErrUnknownFlags means the packet
 // carries flag bits this format does not define — per the spec's discard

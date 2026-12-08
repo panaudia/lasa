@@ -22,7 +22,7 @@ const (
 	TransportWebTransport Transport = "webtransport"
 )
 
-// Fixture is the fixture contract (plan/conformance-suite.md §2.3): what
+// Fixture is the fixture contract: what
 // the harness must know about an implementation under test beyond its
 // URL. Every field past Addr is a declared fact about the server, not a
 // control over it. See fixture.md for the items and their evidence.

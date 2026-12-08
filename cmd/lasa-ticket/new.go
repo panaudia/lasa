@@ -15,7 +15,7 @@ import (
 )
 
 // new: a question-and-answer walkthrough that writes a claims file (the
-// durable artefact; see plan/ticket-cli.md) and, with --mint, signs it.
+// durable artefact) and, with --mint, signs it.
 // Prompts go to stderr so `--out -` leaves stdout as the file alone.
 // Plain bufio, defaults in brackets, one screen of questions.
 func cmdNew(args []string) error {

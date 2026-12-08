@@ -1,7 +1,6 @@
 /**
  * playout-worklet.ts — the AudioWorklet wrapper around {@link JitterBufferCore}
- * for LASA playout (design lineage: cloud-mixer/plan/history/browser-audio/
- * playout-v3-design.md §5.1 + worker-transport-design.md).
+ * for LASA playout.
  *
  * SAB-ONLY (LASA divergence from the old-SDK copy): the ring is a
  * SharedArrayBuffer written by the MOQ worker (decode thread) and read here by
@@ -65,7 +64,7 @@ export interface PlayoutStatsMessage {
   fillMin?: number;
   fillMax?: number;
   /**
-   * Tap B (plan/stereo-diagnostics): stereo-ness of the RENDERED output over
+   * Tap B: stereo-ness of the RENDERED output over
    * the same window — measured on `outputs[0]` after deinterleave, i.e. what
    * the graph delivers toward the destination.
    */

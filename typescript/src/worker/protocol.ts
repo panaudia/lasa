@@ -1,8 +1,7 @@
 /**
  * The main ↔ worker RPC protocol for the MOQ worker (build-plan D3,
  * architecture C — the old SDK's proven worker-transport shape adapted
- * for LASA; design lineage: cloud-mixer/plan/history/browser-audio/
- * worker-transport-design.md).
+ * for LASA).
  *
  * The worker owns the WebTransport, the MoqSession (control stream),
  * the datagram read loop, and the subgroup-stream accept loop; main
@@ -105,7 +104,7 @@ export interface SetSinkTrackCommand {
    * The entity's declared redundancy (max offset 0–7, lasa-core.md
    * §4.2). > 0 puts the FEC reassembler in front of the decoder:
    * lost frames repair from redundant copies, unrepairable ones become
-   * zero-content concealment frames (plan/sink-redundancy.md piece 2).
+   * zero-content concealment frames.
    * The caller composes the matching FEC floor into `jbufConfig.floor`.
    */
   redundancy?: number;

@@ -1,6 +1,6 @@
 /**
  * stereo-meter-core.ts — shared stereo-ness metering for the mono-collapse
- * diagnostics (spatial-mixer/plan/stereo-diagnostics/plan.md).
+ * diagnostics.
  *
  * One accumulator class used by both measurement taps:
  *   • Tap A — decoded PCM in the MOQ worker (is the incoming *stream content* stereo?)

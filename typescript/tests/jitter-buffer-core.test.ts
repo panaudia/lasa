@@ -1,7 +1,6 @@
 /**
  * White-box tests for the v4 jitter-buffer core (port of
- * panaudia-engine/buffers/jitter_buffer.go; plan/jitter-v4-ts-port.md
- * phase 3).
+ * panaudia-engine/buffers/jitter_buffer.go).
  *
  * The heavy behavioral load — the controller's every decision across the
  * golden scenarios — is carried by jitter-v4-replay.test.ts (ledger

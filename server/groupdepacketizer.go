@@ -1,7 +1,7 @@
 package server
 
 // The GroupDepacketizer — the lockstep receiver (lasa-core.md §4.2,
-// §5.2; plan/lockstep.md §4.4). A lockstep connection's N entity
+// §5.2). A lockstep connection's N entity
 // source tracks share one frame counter, so the receiver gathers frame
 // k across all N tracks and releases it as one N-channel event. It is
 // the single-track Depacketizer's ring with N slots per seq: the same
@@ -83,7 +83,7 @@ type GroupDepacketizer struct {
 	// arriving packet trailed the set's newest seq at that moment. In
 	// step it reads 0, and a member d frames behind reads d. It is the
 	// evidence behind the any-track release rule, which conceals the
-	// trailing member once the spread reaches 8 (plan/lockstep.md §4.4).
+	// trailing member once the spread reaches 8.
 	maxSpread atomic.Uint64
 
 	c  depacketizerCounters   // frame level

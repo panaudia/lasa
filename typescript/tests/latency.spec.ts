@@ -5,7 +5,7 @@ import type { LatencyRunResult } from '../interop/latency';
 // sink-pose flip, both detected in the playout worklet's rendered
 // output (±one ~16 ms stats window; excludes the device DAC stage).
 // The bounds here are deliberately generous tripwires; the precise
-// numbers are appended to lasa/plan/latency-baseline.md per run.
+// numbers are recorded per run in the latency baseline ledger.
 test('browser mouth-to-ear and sink-pose-flip latency', async ({ page }) => {
   page.on('console', (msg) => {
     if (msg.text().startsWith('[latency]')) console.log(msg.text());

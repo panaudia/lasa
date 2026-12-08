@@ -3,8 +3,7 @@
 `@panaudia/lasa-client` — the LASA TypeScript SDK. A SIBLING of
 `sdks/typescript` (the old-panaudia SDK), importing nothing from it:
 the portable core is **copied** here, succession-style, exactly as
-`panaudia-engine` copied the DSP Layer 1 (decision 2026-08-05; plan:
-`lasa-planning/plan/archive/panaudia-server-build.md` P6).
+`panaudia-engine` copied the DSP Layer 1 (decision 2026-08-05).
 
 - **Source:** `sdks/typescript` at repo commit
   `78ac685e703b4997f0c80695d7131a4abad6eed8` (2026-06-17).
@@ -120,8 +119,7 @@ the portable core is **copied** here, succession-style, exactly as
    `ConnectionState` was live, and it moved into
    `transport/types.ts`, dropping the never-used `AUTHENTICATED`
    member.
-8. (pre-publication review, 2026-08-24; ledger
-   `lasa-planning/plan/archive/ts-publication-review-2026-08-24.md`): pruned
+8. (pre-publication review, 2026-08-24): pruned
    the copied transport layer further. Gone from `connection.ts`:
    `DatagramSender`, `getIncomingStreams`, `getDatagrams`,
    `getDatagramReader`, `revertToMainDatagramMode`,
@@ -150,8 +148,7 @@ the portable core is **copied** here, succession-style, exactly as
 - `src/worker/protocol.ts`, `src/worker/moq-worker.ts`,
   `src/worker/worker-transport.ts` (D3 audio machinery step 2,
   2026-08-05): the worker transport — the old SDK's proven
-  `moq-worker` 3-thread architecture (design:
-  `cloud-mixer/plan/history/browser-audio/worker-transport-design.md`)
+  `moq-worker` 3-thread architecture,
   rebuilt for LASA rather than copied. The worker owns WebTransport +
   MoqSession + the datagram read loop + the subgroup accept loop and
   the client state-source SubgroupWriter; main keeps the facade, the

@@ -117,7 +117,7 @@ export interface LasaClientOptions {
    * Declare every entity's source track in step (lasa-core.md §4.2).
    * The client does not yet share one counter across entities, so
    * the declaration is honoured only for a single capture pipeline
-   * feeding every entity; see plan/lockstep.md §4.3.
+   * feeding every entity (lasa-core.md §5.2).
    */
   lockstep?: boolean;
   /** Dev-cert pinning (base64 SHA-256 from the server boot log). */

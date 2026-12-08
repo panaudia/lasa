@@ -5,9 +5,7 @@
  * for use with the Panaudia spatial audio mixer.
  *
  * Targets the wire format emitted by github.com/Eyevinn/moqtransport (our
- * server). See spatial-mixer/plan/moq-draft14/wire-delta-16.md for the
- * draft-11 -> draft-16 delta and golden/draft16-vectors.json for byte-exact
- * fixtures. Key draft-16 changes vs draft-11:
+ * server). Key draft-16 changes vs draft-11:
  *   - Version 0xff000010, ALPN "moqt-16" (negotiated out-of-band, not in SETUP).
  *   - KVP parameters are delta-encoded (sorted ascending; see encodeParams).
  *   - CLIENT_SETUP drops the version list and the ROLE param.

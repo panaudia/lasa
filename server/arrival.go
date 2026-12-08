@@ -1,7 +1,7 @@
 package server
 
 // The server-side arrival record: a test fixture for the iOS transport
-// gates (lasa-planning/plan/ios-transport-tests.md §5.2, S3 (b) to (e)).
+// gates.
 // The phone cannot observe its own packets arriving at the server, so
 // when Config.ArrivalRecorder is set every entity-source datagram the
 // server ingests is stamped on arrival and written, one file per entity
@@ -9,7 +9,7 @@ package server
 // (lasa-ios-probe/README.md), so analysis/analyse.py reads both ends.
 //
 // This is the one place the server reads the wall clock (the design is
-// wall-clock-free; plan/panaudia-server-design.md §1), which is why it
+// wall-clock-free), which is why it
 // is a fixture behind a flag and nil in production. The record's
 // arrival stamps are unix nanoseconds, the same reading as the probes',
 // so one-way delay lines up between the two files.

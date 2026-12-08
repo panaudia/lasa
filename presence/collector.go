@@ -1,8 +1,7 @@
 package presence
 
 // The Collector — the ingest half of presence as the third singleton
-// (plan/panaudia-server-design.md §6; siblings: the state engine, the
-// mixer). Pose updates arrive at packet rate (up to 200 Hz per entity,
+// (siblings: the state engine, the mixer). Pose updates arrive at packet rate (up to 200 Hz per entity,
 // on transport receive goroutines) and land in per-entity latest-wins
 // slots — the slot IS the rate reducer: no queue, no decimation logic,
 // no timestamps. A cadence pacer samples the slots and fans the

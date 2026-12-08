@@ -79,7 +79,7 @@ export interface LasaConnectionConfig {
  * The lockstep declaration this client can honour today: none with more
  * than one entity. The uplink is one pipeline per entity, each with its
  * own capture and counter, so two entities cannot share a frame index
- * (lasa-core.md §5.2, plan/lockstep.md §4.3). Throws rather than
+ * (lasa-core.md §5.2). Throws rather than
  * letting a page declare an obligation it would silently violate. With
  * zero or one entity the flag has no effect and passes.
  */
@@ -88,7 +88,7 @@ export function assertLockstepSupported(cfg: LasaConnectionConfig): void {
   const n = (cfg.entities?.length ?? 0) + (cfg.setups?.length ?? 0);
   if (n > 1) {
     throw new Error(
-      `lockstep with ${n} entities is not supported by this client: its uplink runs one capture and one counter per entity, so the tracks cannot share a frame index (plan/lockstep.md). Use the bridge for multi-channel lockstep, or declare one entity.`
+      `lockstep with ${n} entities is not supported by this client: its uplink runs one capture and one counter per entity, so the tracks cannot share a frame index (lasa-core.md §5.2). Use the bridge for multi-channel lockstep, or declare one entity.`
     );
   }
 }

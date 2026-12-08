@@ -1,8 +1,7 @@
 # Fixture contract
 
 *Written 2026-09-03 from the evidence of extracting the e2e corpus
-into this package (`lasa-planning/plan/conformance-suite.md` §2.3 and
-§2.6 step 3). Every item is a declared fact about the implementation under test,
+into this package. Every item is a declared fact about the implementation under test,
 never a control over it. An implementation that cannot supply an
 item is reported "not exercised" for the rows that need it, not
 failed.*
@@ -21,7 +20,7 @@ depend on them.
 | The declared internal render order | C-3-3, C-5.3-4 | `Config.AmbiOrder`, and a private reference at order 3 | `ambi3` is a SHOULD at order 3 or higher, so the harness needs the number to know which outcome is right |
 | A way to stop the space deliberately | C-4.6-7 shutdown half | `Fixture.Shutdown` on a private reference | an external fixture has none, so its row reports not exercised |
 
-Items the plan anticipated that no extracted row needed yet, and
+Items anticipated beforehand that no extracted row needed yet, and
 which therefore stay out of the contract until a row asks:
 
 - A declared capacity (C-4.4-8). The unit test in package `state`

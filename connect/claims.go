@@ -11,7 +11,7 @@ import (
 // A claims file is the ticket's JWT payload minus iat: iss, aud, optional
 // exp/nbf (epoch seconds), and the panaudia claim, exactly as
 // ticket.schema.json describes the signed token. It is the durable
-// artefact issuer tooling keeps and re-mints from (plan/ticket-cli.md).
+// artefact issuer tooling keeps and re-mints from.
 type claimsFile struct {
 	Iss      *string         `json:"iss"`
 	Aud      json.RawMessage `json:"aud"`

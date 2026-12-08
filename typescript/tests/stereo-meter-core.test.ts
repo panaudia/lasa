@@ -1,6 +1,6 @@
 /**
  * Tests for StereoMeterCore — the shared stereo-ness accumulator behind the
- * mono-collapse diagnostics taps (plan/stereo-diagnostics Phase 2).
+ * mono-collapse diagnostics taps.
  */
 
 import { describe, it, expect } from 'vitest';

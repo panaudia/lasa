@@ -15,7 +15,7 @@ const (
 // WebTransport bound) and sit in a LASA range distinct from MoQ's own
 // session-terminate codes.
 const (
-	ErrCodeMalformedConfig  uint32 = 0x1A5A00 // malformed / schema-invalid Connection Config
+	ErrCodeMalformedConfig  uint32 = 0x1A5A00 // invalid Connection Config, or the setup parameter missing
 	ErrCodeInvalidTicket    uint32 = 0x1A5A01 // signature, expired, not yet valid, wrong audience
 	ErrCodeClientIDMismatch uint32 = 0x1A5A02 // client_id does not match the ticket claim
 
@@ -24,7 +24,7 @@ const (
 	// point must never be reused.
 	ErrCodeIDCollision uint32 = 0x1A5A03
 
-	ErrCodeEntityCollision   uint32 = 0x1A5A04 // entity id collides with another client's live entity (ticketed)
+	ErrCodeEntityCollision   uint32 = 0x1A5A04 // entity id collides with a live entity the connection does not own (ticketed)
 	ErrCodeAdHocNotPermitted uint32 = 0x1A5A05 // ad-hoc entities not permitted for this ticket
 	ErrCodeBlocked           uint32 = 0x1A5A06 // blocked
 	ErrCodeAtCapacity        uint32 = 0x1A5A07 // space at capacity

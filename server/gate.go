@@ -1,6 +1,6 @@
 package server
 
-// The moderation gate (design: plan/panaudia-server-design.md §7): the
+// The moderation gate: the
 // base profile's §5 block/kick enforcement, inside the shell — the one
 // component that holds both the session table (kill capability) and
 // the state engine (subscription source), keeping the single departure

@@ -42,13 +42,15 @@ This document specifies the **core**: media tracks and the state
 machinery, but not state parameters.
 
 The state namespace starting with key prefix **`lasa.`** is used by the
-**base profile**, which is described in a sibling document (`lasa-base-profile.md`).
-This defines the standard key vocabulary used by LASA,
-the role definitions, rendering options and permissions, etc. 
-The base profile is not optional. Every conforming Space implements it. 
+**base profile**, which is described in a sibling document
+(`lasa-base-profile.md`). This defines the standard key vocabulary
+used by LASA, the role definitions, rendering options and permissions,
+etc. The base profile is not optional. Every conforming Space
+implements it.
 
-All other key values are available for use by applications, which can define their own profiles.
-Extending values can be layered on top of the base profile, rather than replacing it.
+All other key values are available for use by applications, which can
+define their own profiles. Extending values can be layered on top of
+the base profile, rather than replacing it.
 
 There is no profile discovery mechanism and no
 registry. Clients know what application vocabulary they are
@@ -297,7 +299,7 @@ declaration, and a client SHOULD NOT declare it for them. [C-4.2-14]
 > in state because it costs the space nothing the per-entity
 > declarations did not already authorise, the latency it adds is
 > paid by the declaring client, and the buffer must be provisioned
-> before the first packet (`lasa-planning/plan/lockstep.md`).*
+> before the first packet.*
 
 ### 4.3 Tickets
 
