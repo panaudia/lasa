@@ -209,7 +209,7 @@ connection and gates admission until expiry. [P-5-3] [P-5-4] A value of
 unix-seconds timestamp. [P-5-2] A kick is a block with a short expiry.
 Enforcement is the server acting as profile consumer. At admission the
 check runs after ticket verification and before entity admission
-(core §4.4, and §4.6 for the code, `0x1A5A06`).
+(core §4.4, and core §4.6 for the code, `0x1A5A06`).
 
 Admin is unblockable. A connection whose ticket bears `admin` is immune
 to every block, `client.blocked` entries and role blocks alike,

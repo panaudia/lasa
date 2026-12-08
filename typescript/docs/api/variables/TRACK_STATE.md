@@ -6,4 +6,4 @@
 const TRACK_STATE: "state" = 'state';
 ```
 
-Defined in: [src/lasa/setup.ts:109](https://github.com/panaudia/lasa/blob/main/typescript/src/lasa/setup.ts#L109)
+Defined in: [src/lasa/setup.ts:135](https://github.com/panaudia/lasa/blob/main/typescript/src/lasa/setup.ts#L135)

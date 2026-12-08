@@ -2,7 +2,7 @@
 
 # Class: EntityPublisher
 
-Defined in: [src/lasa/client.ts:135](https://github.com/panaudia/lasa/blob/main/typescript/src/lasa/client.ts#L135)
+Defined in: [src/lasa/client.ts:143](https://github.com/panaudia/lasa/blob/main/typescript/src/lasa/client.ts#L143)
 
 Publishes one entity's mono-object source track, and carries the
 owner-scope base-profile operations for it (personal mutes and
@@ -12,7 +12,7 @@ solos, runtime attrs — see [EntityControls](EntityControls.md)).
 
 | Property | Modifier | Type | Description | Defined in |
 | ------ | ------ | ------ | ------ | ------ |
-| <a id="entityid"></a> `entityId` | `readonly` | `string` | The entity this publisher owns. | [src/lasa/client.ts:142](https://github.com/panaudia/lasa/blob/main/typescript/src/lasa/client.ts#L142) |
+| <a id="entityid"></a> `entityId` | `readonly` | `string` | The entity this publisher owns. | [src/lasa/client.ts:150](https://github.com/panaudia/lasa/blob/main/typescript/src/lasa/client.ts#L150) |
 
 ## Methods
 
@@ -22,7 +22,7 @@ solos, runtime attrs — see [EntityControls](EntityControls.md)).
 clearAttr(path): Promise<void>;
 ```
 
-Defined in: [src/lasa/client.ts:166](https://github.com/panaudia/lasa/blob/main/typescript/src/lasa/client.ts#L166)
+Defined in: [src/lasa/client.ts:174](https://github.com/panaudia/lasa/blob/main/typescript/src/lasa/client.ts#L174)
 
 #### Parameters
 
@@ -42,7 +42,7 @@ Defined in: [src/lasa/client.ts:166](https://github.com/panaudia/lasa/blob/main/
 mute(other): Promise<void>;
 ```
 
-Defined in: [src/lasa/client.ts:149](https://github.com/panaudia/lasa/blob/main/typescript/src/lasa/client.ts#L149)
+Defined in: [src/lasa/client.ts:157](https://github.com/panaudia/lasa/blob/main/typescript/src/lasa/client.ts#L157)
 
 Silences the pair (this entity, `other`) in both directions (profile §6).
 
@@ -64,7 +64,7 @@ Silences the pair (this entity, `other`) in both directions (profile §6).
 publish(packet): Promise<void>;
 ```
 
-Defined in: [src/lasa/client.ts:184](https://github.com/panaudia/lasa/blob/main/typescript/src/lasa/client.ts#L184)
+Defined in: [src/lasa/client.ts:192](https://github.com/panaudia/lasa/blob/main/typescript/src/lasa/client.ts#L192)
 
 Sends one mono-object packet on the entity's source track. The
 worker owns the track's gapless sequence (lasa-core.md §5.1: one
@@ -93,7 +93,7 @@ reusable. Resolves once handed to the worker, not once sent.
 setAttr(path, value): Promise<void>;
 ```
 
-Defined in: [src/lasa/client.ts:163](https://github.com/panaudia/lasa/blob/main/typescript/src/lasa/client.ts#L163)
+Defined in: [src/lasa/client.ts:171](https://github.com/panaudia/lasa/blob/main/typescript/src/lasa/client.ts#L171)
 
 Sets one runtime attribute at a dotted path.
 
@@ -116,7 +116,7 @@ Sets one runtime attribute at a dotted path.
 setAttrs(attrs): Promise<void>;
 ```
 
-Defined in: [src/lasa/client.ts:170](https://github.com/panaudia/lasa/blob/main/typescript/src/lasa/client.ts#L170)
+Defined in: [src/lasa/client.ts:178](https://github.com/panaudia/lasa/blob/main/typescript/src/lasa/client.ts#L178)
 
 Sets several attributes as one group.
 
@@ -138,7 +138,7 @@ Sets several attributes as one group.
 solo(other): Promise<void>;
 ```
 
-Defined in: [src/lasa/client.ts:156](https://github.com/panaudia/lasa/blob/main/typescript/src/lasa/client.ts#L156)
+Defined in: [src/lasa/client.ts:164](https://github.com/panaudia/lasa/blob/main/typescript/src/lasa/client.ts#L164)
 
 Hear `other` (and the other solo'd entities) only; wins over mutes.
 
@@ -160,7 +160,7 @@ Hear `other` (and the other solo'd entities) only; wins over mutes.
 unmute(other): Promise<void>;
 ```
 
-Defined in: [src/lasa/client.ts:152](https://github.com/panaudia/lasa/blob/main/typescript/src/lasa/client.ts#L152)
+Defined in: [src/lasa/client.ts:160](https://github.com/panaudia/lasa/blob/main/typescript/src/lasa/client.ts#L160)
 
 #### Parameters
 
@@ -180,7 +180,7 @@ Defined in: [src/lasa/client.ts:152](https://github.com/panaudia/lasa/blob/main/
 unsolo(other): Promise<void>;
 ```
 
-Defined in: [src/lasa/client.ts:159](https://github.com/panaudia/lasa/blob/main/typescript/src/lasa/client.ts#L159)
+Defined in: [src/lasa/client.ts:167](https://github.com/panaudia/lasa/blob/main/typescript/src/lasa/client.ts#L167)
 
 #### Parameters
 

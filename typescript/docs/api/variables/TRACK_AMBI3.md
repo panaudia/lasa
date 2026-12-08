@@ -6,4 +6,4 @@
 const TRACK_AMBI3: "ambi3" = 'ambi3';
 ```
 
-Defined in: [src/lasa/setup.ts:108](https://github.com/panaudia/lasa/blob/main/typescript/src/lasa/setup.ts#L108)
+Defined in: [src/lasa/setup.ts:134](https://github.com/panaudia/lasa/blob/main/typescript/src/lasa/setup.ts#L134)

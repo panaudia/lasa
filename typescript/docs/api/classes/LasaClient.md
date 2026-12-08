@@ -2,7 +2,7 @@
 
 # Class: LasaClient
 
-Defined in: [src/lasa/client.ts:194](https://github.com/panaudia/lasa/blob/main/typescript/src/lasa/client.ts#L194)
+Defined in: [src/lasa/client.ts:202](https://github.com/panaudia/lasa/blob/main/typescript/src/lasa/client.ts#L202)
 
 A connection to one LASA space: capture, playout, presence and
 state over a single WebTransport session. Create one with
@@ -12,7 +12,7 @@ state over a single WebTransport session. Create one with
 
 | Property | Modifier | Type | Description | Defined in |
 | ------ | ------ | ------ | ------ | ------ |
-| <a id="space"></a> `space` | `readonly` | [`SpaceControls`](SpaceControls.md) | Space-wide base-profile operations — moderation, channel policy, rendering (see [SpaceControls](SpaceControls.md)). Role-gated by the server. | [src/lasa/client.ts:224](https://github.com/panaudia/lasa/blob/main/typescript/src/lasa/client.ts#L224) |
+| <a id="space"></a> `space` | `readonly` | [`SpaceControls`](SpaceControls.md) | Space-wide base-profile operations — moderation, channel policy, rendering (see [SpaceControls](SpaceControls.md)). Role-gated by the server. | [src/lasa/client.ts:232](https://github.com/panaudia/lasa/blob/main/typescript/src/lasa/client.ts#L232) |
 
 ## Methods
 
@@ -22,7 +22,7 @@ state over a single WebTransport session. Create one with
 close(): Promise<void>;
 ```
 
-Defined in: [src/lasa/client.ts:589](https://github.com/panaudia/lasa/blob/main/typescript/src/lasa/client.ts#L589)
+Defined in: [src/lasa/client.ts:604](https://github.com/panaudia/lasa/blob/main/typescript/src/lasa/client.ts#L604)
 
 Ends the session: stops every capture and sink, stops the state
 sync, and tears down the worker and transport. Idempotent.
@@ -39,7 +39,7 @@ sync, and tears down the worker and transport. Idempotent.
 controls(entityId): EntityControls;
 ```
 
-Defined in: [src/lasa/client.ts:344](https://github.com/panaudia/lasa/blob/main/typescript/src/lasa/client.ts#L344)
+Defined in: [src/lasa/client.ts:359](https://github.com/panaudia/lasa/blob/main/typescript/src/lasa/client.ts#L359)
 
 Owner-scope base-profile controls for one of this connection's
 entities, without waiting for its publisher. The same operations
@@ -63,7 +63,7 @@ are on [EntityPublisher](EntityPublisher.md).
 entity(entityId, timeoutMs?): Promise<EntityPublisher>;
 ```
 
-Defined in: [src/lasa/client.ts:352](https://github.com/panaudia/lasa/blob/main/typescript/src/lasa/client.ts#L352)
+Defined in: [src/lasa/client.ts:367](https://github.com/panaudia/lasa/blob/main/typescript/src/lasa/client.ts#L367)
 
 The entity's publisher; resolves when the server has subscribed
 the entity's source track (normally within the first RTTs).
@@ -87,7 +87,7 @@ the entity's source track (normally within the first RTTs).
 getCaptureOverflows(entityId): number | null;
 ```
 
-Defined in: [src/lasa/client.ts:502](https://github.com/panaudia/lasa/blob/main/typescript/src/lasa/client.ts#L502)
+Defined in: [src/lasa/client.ts:517](https://github.com/panaudia/lasa/blob/main/typescript/src/lasa/client.ts#L517)
 
 Capture-ring overflows for a capturing entity (each = a dropped quantum = an upstream gap), or null.
 
@@ -109,7 +109,7 @@ Capture-ring overflows for a capturing entity (each = a dropped quantum = an ups
 getSinkIngress(entityId): SinkIngress | null;
 ```
 
-Defined in: [src/lasa/client.ts:531](https://github.com/panaudia/lasa/blob/main/typescript/src/lasa/client.ts#L531)
+Defined in: [src/lasa/client.ts:546](https://github.com/panaudia/lasa/blob/main/typescript/src/lasa/client.ts#L546)
 
 Latest ingress health for a playing sink (updated ~2 s by the
 worker), or null before the first report. Distinguishes network
@@ -137,7 +137,7 @@ playSink(
 opts?): Promise<SinkPlayer>;
 ```
 
-Defined in: [src/lasa/client.ts:390](https://github.com/panaudia/lasa/blob/main/typescript/src/lasa/client.ts#L390)
+Defined in: [src/lasa/client.ts:405](https://github.com/panaudia/lasa/blob/main/typescript/src/lasa/client.ts#L405)
 
 Subscribes an entity's sink track and plays it through the 3-thread
 playout path: worker decode → SAB jitter ring → playout worklet.
@@ -165,7 +165,7 @@ One player per entity sink (multi-entity: call per entity).
 startCapture(entityId, opts): Promise<CaptureHandle>;
 ```
 
-Defined in: [src/lasa/client.ts:450](https://github.com/panaudia/lasa/blob/main/typescript/src/lasa/client.ts#L450)
+Defined in: [src/lasa/client.ts:465](https://github.com/panaudia/lasa/blob/main/typescript/src/lasa/client.ts#L465)
 
 Starts an entity's capture: any AudioNode (mic source, oscillator,
 DAW channel) feeds a mono pipeline — worklet → SAB ring → worker
@@ -196,7 +196,7 @@ The source's AudioContext MUST run at 48 kHz (lasa-core.md §5: Opus,
 stopCapture(entityId): Promise<void>;
 ```
 
-Defined in: [src/lasa/client.ts:507](https://github.com/panaudia/lasa/blob/main/typescript/src/lasa/client.ts#L507)
+Defined in: [src/lasa/client.ts:522](https://github.com/panaudia/lasa/blob/main/typescript/src/lasa/client.ts#L522)
 
 Stops an entity's capture: flushes the worker encoder, removes the graph nodes.
 
@@ -218,7 +218,7 @@ Stops an entity's capture: flushes the worker encoder, removes the graph nodes.
 stopSink(entityId): Promise<void>;
 ```
 
-Defined in: [src/lasa/client.ts:516](https://github.com/panaudia/lasa/blob/main/typescript/src/lasa/client.ts#L516)
+Defined in: [src/lasa/client.ts:531](https://github.com/panaudia/lasa/blob/main/typescript/src/lasa/client.ts#L531)
 
 Stops a playing sink: worker decode ends, then the graph tears down.
 
@@ -240,7 +240,7 @@ Stops a playing sink: worker decode ends, then the graph tears down.
 subscribePresence(handler): Promise<void>;
 ```
 
-Defined in: [src/lasa/client.ts:560](https://github.com/panaudia/lasa/blob/main/typescript/src/lasa/client.ts#L560)
+Defined in: [src/lasa/client.ts:575](https://github.com/panaudia/lasa/blob/main/typescript/src/lasa/client.ts#L575)
 
 Subscribes the space presence track. The handler receives each
 packet's datagram group-id — part of the §7 receive contract
@@ -265,7 +265,7 @@ which applies the §7 rules once and maintains the roster.
 subscribeRoster(onUpdate?): Promise<PresenceRoster>;
 ```
 
-Defined in: [src/lasa/client.ts:578](https://github.com/panaudia/lasa/blob/main/typescript/src/lasa/client.ts#L578)
+Defined in: [src/lasa/client.ts:593](https://github.com/panaudia/lasa/blob/main/typescript/src/lasa/client.ts#L593)
 
 Subscribes presence and maintains a PresenceRoster from it — the
 §7 client rules (generation discard, per-index latest-wins, reset
@@ -292,7 +292,7 @@ subscribeSink(
 handler): Promise<void>;
 ```
 
-Defined in: [src/lasa/client.ts:538](https://github.com/panaudia/lasa/blob/main/typescript/src/lasa/client.ts#L538)
+Defined in: [src/lasa/client.ts:553](https://github.com/panaudia/lasa/blob/main/typescript/src/lasa/client.ts#L553)
 
 Subscribes an entity's sink track (own-or-granted per §3.1/§2).
 
@@ -316,7 +316,7 @@ Subscribes an entity's sink track (own-or-granted per §3.1/§2).
 syncState(store, opts?): StateSync;
 ```
 
-Defined in: [src/lasa/client.ts:319](https://github.com/panaudia/lasa/blob/main/typescript/src/lasa/client.ts#L319)
+Defined in: [src/lasa/client.ts:334](https://github.com/panaudia/lasa/blob/main/typescript/src/lasa/client.ts#L334)
 
 Runs the state subscription against the store: subscribe with the
 store's cursor, feed both lanes, re-subscribe with backoff on
@@ -343,7 +343,7 @@ sync.settled() first.
 writeState(...msgs): Promise<void>;
 ```
 
-Defined in: [src/lasa/client.ts:308](https://github.com/panaudia/lasa/blob/main/typescript/src/lasa/client.ts#L308)
+Defined in: [src/lasa/client.ts:323](https://github.com/panaudia/lasa/blob/main/typescript/src/lasa/client.ts#L323)
 
 Publishes client-authored state ops on the state source subgroup
 (upstream layout — no seqs). The worker waits for the server's
@@ -367,7 +367,7 @@ subscribe of the state source if it has not landed yet.
 static connect(opts): Promise<LasaClient>;
 ```
 
-Defined in: [src/lasa/client.ts:241](https://github.com/panaudia/lasa/blob/main/typescript/src/lasa/client.ts#L241)
+Defined in: [src/lasa/client.ts:249](https://github.com/panaudia/lasa/blob/main/typescript/src/lasa/client.ts#L249)
 
 Spawns the MOQ worker, connects, authenticates via the Connection
 Config, and wires the per-entity publishers as the server

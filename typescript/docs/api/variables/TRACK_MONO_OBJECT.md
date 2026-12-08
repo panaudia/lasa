@@ -6,6 +6,6 @@
 const TRACK_MONO_OBJECT: "mono-object" = 'mono-object';
 ```
 
-Defined in: [src/lasa/setup.ts:105](https://github.com/panaudia/lasa/blob/main/typescript/src/lasa/setup.ts#L105)
+Defined in: [src/lasa/setup.ts:131](https://github.com/panaudia/lasa/blob/main/typescript/src/lasa/setup.ts#L131)
 
 Track names.
