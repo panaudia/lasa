@@ -39,7 +39,7 @@ func main() {
 		"iat": now,
 		// exp is the only bound on ticket reuse — set it deliberately.
 		"exp": now + 86400,
-		"panaudia": map[string]any{
+		"lasa": map[string]any{
 			// Identity: the config's client_id must equal this claim.
 			"client_id": "6f1c2d3e-8a4b-4c5d-9e0f-1a2b3c4d5e6f",
 			"roles":     []string{"presenter"},

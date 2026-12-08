@@ -60,7 +60,7 @@ func run(t *testing.T, stdin string, args ...string) result {
 const claims = `{
   "iss": "test",
   "aud": "space-1",
-  "panaudia": {
+  "lasa": {
     "client_id": "client-1",
     "roles": ["presenter"],
     "entities": [{"id": "ent-1", "name": "One", "heard-in": ["main"]}]
@@ -75,7 +75,7 @@ func setup(t *testing.T) (dir, raw string) {
 	if r.code != 0 {
 		t.Fatalf("keygen: %d %s", r.code, r.stderr)
 	}
-	raw = strings.TrimSpace(strings.TrimPrefix(r.stdout, "PANAUDIA_TICKET_KEY="))
+	raw = strings.TrimSpace(strings.TrimPrefix(r.stdout, "LASA_TICKET_KEY="))
 	if err := os.WriteFile(filepath.Join(dir, "claims.json"), []byte(claims), 0o644); err != nil {
 		t.Fatal(err)
 	}
@@ -96,7 +96,7 @@ func TestKeygenAndPubkey(t *testing.T) {
 	}
 	for _, f := range []string{"private.pem", "public.pem"} {
 		r := run(t, "", "pubkey", filepath.Join(dir, "k", f))
-		if r.code != 0 || strings.TrimSpace(r.stdout) != "PANAUDIA_TICKET_KEY="+raw {
+		if r.code != 0 || strings.TrimSpace(r.stdout) != "LASA_TICKET_KEY="+raw {
 			t.Fatalf("pubkey %s: %d %q", f, r.code, r.stdout)
 		}
 	}
@@ -235,7 +235,7 @@ func TestUsage(t *testing.T) {
 	if r := run(t, "", "help"); r.code != 0 || !strings.Contains(r.stdout, "keygen") {
 		t.Fatalf("help: %d", r.code)
 	}
-	if r := run(t, "", "example"); r.code != 0 || !strings.Contains(r.stdout, `"panaudia"`) {
+	if r := run(t, "", "example"); r.code != 0 || !strings.Contains(r.stdout, `"lasa"`) {
 		t.Fatalf("example: %d", r.code)
 	}
 	if r := run(t, "abc", "inspect", "-"); r.code != 1 || !strings.Contains(r.stderr, "not a JWT") {

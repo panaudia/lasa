@@ -135,20 +135,20 @@ func TestTicketVerifySchemaEnforced(t *testing.T) {
 		name   string
 		claims jwt.MapClaims
 	}{
-		{"missing panaudia", jwt.MapClaims{"iss": "i", "iat": now, "aud": "space1"}},
-		{"missing client_id", jwt.MapClaims{"iss": "i", "iat": now, "aud": "space1", "panaudia": map[string]any{}}},
+		{"missing lasa", jwt.MapClaims{"iss": "i", "iat": now, "aud": "space1"}},
+		{"missing client_id", jwt.MapClaims{"iss": "i", "iat": now, "aud": "space1", "lasa": map[string]any{}}},
 		// The claims object is a closed set (§4.3): registered JWT
 		// claims outside the profile — jti, sub, azp — reject.
 		{"registered claim jti", jwt.MapClaims{"iss": "i", "iat": now, "aud": "space1", "jti": "t1",
-			"panaudia": map[string]any{"client_id": "c1"}}},
+			"lasa": map[string]any{"client_id": "c1"}}},
 		{"registered claim sub", jwt.MapClaims{"iss": "i", "iat": now, "aud": "space1", "sub": "someone",
-			"panaudia": map[string]any{"client_id": "c1"}}},
+			"lasa": map[string]any{"client_id": "c1"}}},
 		// Role names are grammar-checked only; vocabulary is profile
 		// policy (base.ValidRoles), enforced at admission, not here.
 		{"role name violates grammar", jwt.MapClaims{"iss": "i", "iat": now, "aud": "space1",
-			"panaudia": map[string]any{"client_id": "c1", "roles": []string{"EMPEROR"}}}},
+			"lasa": map[string]any{"client_id": "c1", "roles": []string{"EMPEROR"}}}},
 		{"bad permission prefix", jwt.MapClaims{"iss": "i", "iat": now, "aud": "space1",
-			"panaudia": map[string]any{"client_id": "c1", "permissions": map[string]any{"read": []string{"BAD"}}}}},
+			"lasa": map[string]any{"client_id": "c1", "permissions": map[string]any{"read": []string{"BAD"}}}}},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
@@ -165,7 +165,7 @@ func TestTicketVerifySchemaEnforced(t *testing.T) {
 	// iat is optional (§4.3): a ticket without it verifies.
 	t.Run("iat optional", func(t *testing.T) {
 		claims := jwt.MapClaims{"iss": "i", "aud": "space1",
-			"panaudia": map[string]any{"client_id": "c1"}}
+			"lasa": map[string]any{"client_id": "c1"}}
 		if _, rej := verifier(pub).Verify(sign(claims)); rej != nil {
 			t.Fatalf("ticket without iat must verify: %v", rej.Reason)
 		}
@@ -174,7 +174,7 @@ func TestTicketVerifySchemaEnforced(t *testing.T) {
 	t.Run("future iat rejects", func(t *testing.T) {
 		future := float64(testClock().Add(time.Hour).Unix())
 		claims := jwt.MapClaims{"iss": "i", "iat": future, "aud": "space1",
-			"panaudia": map[string]any{"client_id": "c1"}}
+			"lasa": map[string]any{"client_id": "c1"}}
 		if _, rej := verifier(pub).Verify(sign(claims)); rej == nil {
 			t.Fatal("future-dated iat must reject")
 		}
@@ -187,14 +187,14 @@ func TestTicketAlgorithmAllowlist(t *testing.T) {
 
 	hs, err := jwt.NewWithClaims(jwt.SigningMethodHS256, jwt.MapClaims{
 		"iss": "i", "iat": 1, "aud": "space1",
-		"panaudia": map[string]any{"client_id": "c1"},
+		"lasa": map[string]any{"client_id": "c1"},
 	}).SignedString([]byte("secret"))
 	if err != nil {
 		t.Fatal(err)
 	}
 	none, err := jwt.NewWithClaims(jwt.SigningMethodNone, jwt.MapClaims{
 		"iss": "i", "iat": 1, "aud": "space1",
-		"panaudia": map[string]any{"client_id": "c1"},
+		"lasa": map[string]any{"client_id": "c1"},
 	}).SignedString(jwt.UnsafeAllowNoneSignatureType)
 	if err != nil {
 		t.Fatal(err)

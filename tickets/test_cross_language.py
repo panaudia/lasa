@@ -81,7 +81,7 @@ def verify_ticket(ticket: str, public_pem: bytes, validator, label: str):
     assert isinstance(decoded["exp"], int), f"{label}: exp not int"
     assert "jti" not in decoded, f"{label}: jti present — the constrained profile has no jti"
 
-    p = decoded["panaudia"]
+    p = decoded["lasa"]
     assert p["client_id"] == CLIENT_ID, f"{label}: client_id = {p.get('client_id')}"
     assert p["roles"] == ["presenter"], f"{label}: roles = {p.get('roles')}"
     assert p["permissions"]["set"] == ["myapp."], f"{label}: permissions.set = {p['permissions'].get('set')}"
@@ -180,7 +180,7 @@ def create_ticket_with_cli(tmpdir: str) -> str:
     claims = {
         "iss": "my-app",
         "aud": SPACE_ID,
-        "panaudia": {
+        "lasa": {
             "client_id": CLIENT_ID,
             "roles": ["presenter"],
             "permissions": {"set": ["myapp."], "clear": ["myapp."], "read": ["myapp."]},

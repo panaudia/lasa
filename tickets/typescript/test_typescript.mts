@@ -27,7 +27,7 @@ const now = Math.floor(Date.now() / 1000);
 const ticket = await new SignJWT({
   iss: 'test-verify',
   aud: spaceId,
-  panaudia: {
+  lasa: {
     client_id: clientId,
     roles: ['presenter'],
     permissions: {
@@ -74,13 +74,13 @@ if (payload.aud !== spaceId) throw new Error(`aud must be a plain string equal t
 if (payload.iat !== now) throw new Error(`iat: ${payload.iat}`);
 if (payload.exp !== now + 3600) throw new Error(`exp: ${payload.exp}`);
 
-const panaudia = (payload as any).panaudia;
-if (panaudia.client_id !== clientId) throw new Error(`client_id: ${panaudia.client_id}`);
-if (panaudia.roles[0] !== 'presenter') throw new Error(`roles: ${panaudia.roles}`);
-if (panaudia.permissions.set[0] !== 'myapp.') throw new Error(`permissions.set: ${panaudia.permissions.set}`);
-if (panaudia.permissions.clear[0] !== 'myapp.') throw new Error(`permissions.clear: ${panaudia.permissions.clear}`);
-if (panaudia.permissions.read[0] !== 'myapp.') throw new Error(`permissions.read: ${panaudia.permissions.read}`);
-const entity = panaudia.entities[0];
+const grant = (payload as any).lasa;
+if (grant.client_id !== clientId) throw new Error(`client_id: ${grant.client_id}`);
+if (grant.roles[0] !== 'presenter') throw new Error(`roles: ${grant.roles}`);
+if (grant.permissions.set[0] !== 'myapp.') throw new Error(`permissions.set: ${grant.permissions.set}`);
+if (grant.permissions.clear[0] !== 'myapp.') throw new Error(`permissions.clear: ${grant.permissions.clear}`);
+if (grant.permissions.read[0] !== 'myapp.') throw new Error(`permissions.read: ${grant.permissions.read}`);
+const entity = grant.entities[0];
 if (entity.id !== entityId) throw new Error(`entity.id: ${entity.id}`);
 if (entity.name !== 'TestUser') throw new Error(`entity.name: ${entity.name}`);
 if (entity.priority !== true) throw new Error(`entity.priority: ${entity.priority}`);

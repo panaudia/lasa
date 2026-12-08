@@ -16,7 +16,7 @@ import (
 func cmdVerify(args []string) error {
 	fs := flag.NewFlagSet("verify", flag.ContinueOnError)
 	pubPath := fs.String("pub", "", "issuer public key (PEM; a private key PEM also works)")
-	raw := fs.String("raw", "", "issuer public key as PANAUDIA_TICKET_KEY (base64 raw)")
+	raw := fs.String("raw", "", "issuer public key as LASA_TICKET_KEY (base64 raw)")
 	space := fs.String("space", "", "space id to bind aud to (default: the token's own aud)")
 	ignoreTime := fs.Bool("ignore-time", false, "skip exp/nbf checks (report them instead)")
 	pos, err := parseArgs(fs, args)

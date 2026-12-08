@@ -16,7 +16,7 @@ const ticket = await new SignJWT({
   iss: 'my-app',
   // aud MUST equal the space id: [a-z0-9-] only, no underscores.
   aud: 'df8c7a85-0702-45e9-a626-a1c147eafce9',
-  panaudia: {
+  lasa: {
     // Identity: the config's client_id must equal this claim.
     client_id: '6f1c2d3e-8a4b-4c5d-9e0f-1a2b3c4d5e6f',
     roles: ['presenter'],

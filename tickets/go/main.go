@@ -36,7 +36,7 @@ func main() {
 		"aud": spaceID,
 		"iat": now,
 		"exp": now + 3600,
-		"panaudia": map[string]any{
+		"lasa": map[string]any{
 			"client_id": clientID,
 			"roles":     []string{"presenter"},
 			"permissions": map[string]any{
@@ -111,15 +111,15 @@ func main() {
 		panic("missing exp")
 	}
 
-	panaudia := payload["panaudia"].(map[string]interface{})
-	assertEqual("client_id", panaudia["client_id"], clientID)
-	roles := panaudia["roles"].([]interface{})
+	grant := payload["lasa"].(map[string]interface{})
+	assertEqual("client_id", grant["client_id"], clientID)
+	roles := grant["roles"].([]interface{})
 	assertEqual("roles[0]", roles[0], "presenter")
-	permissions := panaudia["permissions"].(map[string]interface{})
+	permissions := grant["permissions"].(map[string]interface{})
 	assertEqual("permissions.set[0]", permissions["set"].([]interface{})[0], "myapp.")
 	assertEqual("permissions.clear[0]", permissions["clear"].([]interface{})[0], "myapp.")
 	assertEqual("permissions.read[0]", permissions["read"].([]interface{})[0], "myapp.")
-	entity := panaudia["entities"].([]interface{})[0].(map[string]interface{})
+	entity := grant["entities"].([]interface{})[0].(map[string]interface{})
 	assertEqual("entity.id", entity["id"], entityID)
 	assertEqual("entity.name", entity["name"], "TestUser")
 	assertEqual("entity.priority", entity["priority"], true)

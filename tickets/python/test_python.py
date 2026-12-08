@@ -45,7 +45,7 @@ payload = {
     "exp": now + 3600,
     "iss": "test-verify",
     "aud": SPACE_ID,
-    "panaudia": {
+    "lasa": {
         "client_id": CLIENT_ID,
         "roles": ["presenter"],
         "permissions": {
@@ -89,7 +89,7 @@ assert payload_json["iss"] == "test-verify"
 assert payload_json["aud"] == SPACE_ID, "aud must be a plain string (schema forbids array)"
 assert payload_json["iat"] == now
 assert payload_json["exp"] == now + 3600
-p = payload_json["panaudia"]
+p = payload_json["lasa"]
 assert p["client_id"] == CLIENT_ID
 assert p["roles"] == ["presenter"]
 assert p["permissions"]["set"] == ["myapp."]

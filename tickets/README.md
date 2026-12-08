@@ -5,7 +5,9 @@ one space, carrying its identity, roles, state permissions and signed
 entity definitions. Format: `../lasa-core.md` §4.3, schema
 `../schemata/ticket.schema.json`. The claim set is closed: `iss`, `aud`
 (the space id, a plain string), optional `exp` / `nbf` / `iat`, and
-`panaudia { client_id, roles, permissions, entities }`. Nothing else.
+`lasa { client_id, roles, permissions, entities }`. Nothing else. (The
+`lasa` claim was formerly named `panaudia`. A ticket or claims file
+under the old name is still accepted, and the tools here write `lasa`.)
 
 Two things live here:
 
@@ -26,13 +28,13 @@ go install ./cmd/lasa-ticket                                  # from a checkout,
 ```
 
 **1. Keys.** One Ed25519 pair per space. The server takes the public key
-as `PANAUDIA_TICKET_KEY` (base64 of the raw 32 bytes); `keygen` prints
+as `LASA_TICKET_KEY` (base64 of the raw 32 bytes); `keygen` prints
 that line so it is never converted by hand.
 
 ```
 $ lasa-ticket keygen --out keys
 wrote keys/private.pem (0600) and keys/public.pem
-PANAUDIA_TICKET_KEY=noAIRGAMpAhKIkJ3ajp4HeRAvw7hnHv8jwAyVVahPIc=
+LASA_TICKET_KEY=noAIRGAMpAhKIkJ3ajp4HeRAvw7hnHv8jwAyVVahPIc=
 ```
 
 `lasa-ticket pubkey keys/private.pem` prints the same line for an
@@ -86,7 +88,7 @@ work the same way.
 ```
 $ lasa-ticket inspect ticket.jwt          # decode, times, schema verdict; no key needed
 $ lasa-ticket verify ticket.jwt --pub keys/public.pem --space <space id>
-$ lasa-ticket verify ticket.jwt --raw "$PANAUDIA_TICKET_KEY"
+$ lasa-ticket verify ticket.jwt --raw "$LASA_TICKET_KEY"
 ```
 
 `verify` runs the server's verifier and prints the parsed ticket, or

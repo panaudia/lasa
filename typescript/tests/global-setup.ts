@@ -101,7 +101,7 @@ export default async function globalSetup(): Promise<void> {
     {
       ...baseEnv,
       PANAUDIA_PORT: '44444',
-      PANAUDIA_TICKET_KEY: rawPub.toString('base64'), // ticketed space: XOR of open
+      LASA_TICKET_KEY: rawPub.toString('base64'), // ticketed space: XOR of open
     },
     'ticketed'
   );

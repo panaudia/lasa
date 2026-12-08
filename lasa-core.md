@@ -318,7 +318,7 @@ verify the following.
   the only bound on reuse (§4.5). [C-4.3-3]
 
 The claims object is a deliberately limited, constrained profile of JWT,
-held to the normative schema exactly. `iss`, `aud` and `panaudia` are
+held to the normative schema exactly. `iss`, `aud` and `lasa` are
 required. [C-4.3-5] `exp`, `nbf` and `iat` are optional but enforced
 when present. `aud` MUST be the single-string form, never the JWT array
 form. [C-4.3-2] Any other member, registered JWT claims such as `sub`,
@@ -329,7 +329,7 @@ claim the server does not consume would imply it has some function.
 the `client_id` capability (§4.4), so a per-token id would have nothing
 to govern.
 
-The `panaudia` claim is required. It carries `client_id` (which MUST
+The `lasa` claim is required. It carries `client_id` (which MUST
 equal the config's `client_id`), optional `roles`, optional
 `permissions` (three arrays of key prefixes: `set`, `clear`, `read`),
 and optional `entities`. [C-4.3-6] Role names are profile vocabulary,
@@ -338,6 +338,11 @@ identifier grammar (§2) and nothing more, and refusing unknown names is
 profile policy, applied at admission (base profile §2). [C-4.3-7] The
 connection's effective state access is the union of its roles' rules and
 its ticket's permissions (§6.4). [C-4.3-8]
+
+The `lasa` claim was formerly named `panaudia`. A ticket that carries
+`panaudia` in place of `lasa` MUST be accepted and treated identically,
+and a ticket that carries both is rejected (`0x1A5A01`). [C-4.3-10]
+New tickets carry `lasa`.
 
 ### 4.4 Space mode, capabilities, and admission
 

@@ -1,7 +1,7 @@
 {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "$id": "https://panaudia.com/schemata/connection.schema.json",
-    "title": "Panaudia Connection Schema",
+    "title": "LASA Connection Schema",
     "type": "object",
     "additionalProperties": false,
     "required": ["client_id"],

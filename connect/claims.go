@@ -9,16 +9,19 @@ import (
 )
 
 // A claims file is the ticket's JWT payload minus iat: iss, aud, optional
-// exp/nbf (epoch seconds), and the panaudia claim, exactly as
+// exp/nbf (epoch seconds), and the lasa claim, exactly as
 // ticket.schema.json describes the signed token. It is the durable
-// artefact issuer tooling keeps and re-mints from.
+// artefact issuer tooling keeps and re-mints from. A file written
+// under the claim's legacy name, panaudia, still parses, and
+// FormatClaims always writes lasa.
 type claimsFile struct {
 	Iss      *string         `json:"iss"`
 	Aud      json.RawMessage `json:"aud"`
 	Exp      *int64          `json:"exp,omitempty"`
 	Nbf      *int64          `json:"nbf,omitempty"`
 	Iat      *int64          `json:"iat,omitempty"`
-	Panaudia *panaudiaClaim  `json:"panaudia"`
+	Lasa     *lasaClaim      `json:"lasa"`
+	Panaudia *lasaClaim      `json:"panaudia"`
 }
 
 // ParseClaims decodes a claims file into MintClaims. Unknown keys, an
@@ -48,19 +51,26 @@ func ParseClaims(data []byte) (MintClaims, error) {
 	if f.Iat != nil {
 		return MintClaims{}, errors.New("claims: iat is stamped when the ticket is minted; remove it from the file")
 	}
-	if f.Panaudia == nil {
-		return MintClaims{}, errors.New("claims: panaudia is required")
+	if f.Lasa != nil && f.Panaudia != nil {
+		return MintClaims{}, errors.New("claims: give lasa or its legacy name panaudia, not both")
 	}
-	if f.Panaudia.ClientID == "" {
-		return MintClaims{}, errors.New("claims: panaudia.client_id is required")
+	g := f.Lasa
+	if g == nil {
+		g = f.Panaudia
+	}
+	if g == nil {
+		return MintClaims{}, errors.New("claims: lasa is required")
+	}
+	if g.ClientID == "" {
+		return MintClaims{}, errors.New("claims: lasa.client_id is required")
 	}
 	c := MintClaims{
 		Issuer:      *f.Iss,
 		SpaceID:     aud,
-		ClientID:    f.Panaudia.ClientID,
-		Roles:       f.Panaudia.Roles,
-		Permissions: f.Panaudia.Permissions,
-		Entities:    f.Panaudia.Entities,
+		ClientID:    g.ClientID,
+		Roles:       g.Roles,
+		Permissions: g.Permissions,
+		Entities:    g.Entities,
 	}
 	if f.Exp != nil {
 		t := time.Unix(*f.Exp, 0).UTC()
@@ -78,15 +88,15 @@ func ParseClaims(data []byte) (MintClaims, error) {
 func FormatClaims(c MintClaims) ([]byte, error) {
 	// A struct, not a map, so the file reads in schema order.
 	f := struct {
-		Iss      string        `json:"iss"`
-		Aud      string        `json:"aud"`
-		Exp      *int64        `json:"exp,omitempty"`
-		Nbf      *int64        `json:"nbf,omitempty"`
-		Panaudia panaudiaClaim `json:"panaudia"`
+		Iss  string    `json:"iss"`
+		Aud  string    `json:"aud"`
+		Exp  *int64    `json:"exp,omitempty"`
+		Nbf  *int64    `json:"nbf,omitempty"`
+		Lasa lasaClaim `json:"lasa"`
 	}{
 		Iss: c.Issuer,
 		Aud: c.SpaceID,
-		Panaudia: panaudiaClaim{
+		Lasa: lasaClaim{
 			ClientID:    c.ClientID,
 			Roles:       c.Roles,
 			Permissions: c.Permissions,

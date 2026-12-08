@@ -24,15 +24,15 @@ export function mintTicket(privateKeyPem: string, opts: MintOptions): string {
   const key: KeyObject = createPrivateKey(privateKeyPem);
   const now = Math.floor(Date.now() / 1000);
   const header = { typ: 'JWT', alg: 'EdDSA', crv: 'Ed25519' };
-  const panaudia: Record<string, unknown> = { client_id: opts.clientId };
-  if (opts.roles !== undefined) panaudia['roles'] = opts.roles;
-  if (opts.entities !== undefined) panaudia['entities'] = opts.entities;
+  const grant: Record<string, unknown> = { client_id: opts.clientId };
+  if (opts.roles !== undefined) grant['roles'] = opts.roles;
+  if (opts.entities !== undefined) grant['entities'] = opts.entities;
   const payload = {
     iss: 'interop-rig',
     iat: now,
     exp: now + (opts.ttlSec ?? 3600),
     aud: opts.spaceId,
-    panaudia,
+    lasa: grant,
   };
   const signingInput = `${b64url(Buffer.from(JSON.stringify(header)))}.${b64url(Buffer.from(JSON.stringify(payload)))}`;
   const sig = sign(null, Buffer.from(signingInput), key);

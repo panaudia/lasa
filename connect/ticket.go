@@ -38,7 +38,7 @@ func anyScopeMatches(scopes []string, key string) bool {
 	return false
 }
 
-// Ticket is a verified LASA ticket: the JWT's panaudia claim plus the
+// Ticket is a verified LASA ticket: the JWT's lasa claim plus the
 // registered claims the server consults after admission.
 type Ticket struct {
 	ClientID    string
@@ -61,12 +61,24 @@ type Verifier struct {
 	Now func() time.Time
 }
 
+// ticketClaims is the JWT payload. The grant rides the lasa claim.
+// panaudia is its legacy name: accepted on verify, never minted. The
+// ticket schema admits exactly one of the two (lasa-core.md §4.3).
 type ticketClaims struct {
 	jwt.RegisteredClaims
-	Panaudia panaudiaClaim `json:"panaudia"`
+	Lasa     *lasaClaim `json:"lasa,omitempty"`
+	Panaudia *lasaClaim `json:"panaudia,omitempty"`
 }
 
-type panaudiaClaim struct {
+// grant returns the one claim present, lasa or its legacy alias.
+func (c *ticketClaims) grant() *lasaClaim {
+	if c.Lasa != nil {
+		return c.Lasa
+	}
+	return c.Panaudia
+}
+
+type lasaClaim struct {
 	ClientID    string      `json:"client_id"`
 	Roles       []string    `json:"roles,omitempty"`
 	Permissions Permissions `json:"permissions,omitempty"`
@@ -105,11 +117,15 @@ func (v *Verifier) Verify(raw string) (*Ticket, *Rejection) {
 		return nil, rej
 	}
 
+	g := claims.grant()
+	if g == nil {
+		return nil, rejectTicket("ticket claims: lasa is required")
+	}
 	t := &Ticket{
-		ClientID:    claims.Panaudia.ClientID,
-		Roles:       claims.Panaudia.Roles,
-		Permissions: claims.Panaudia.Permissions,
-		Entities:    claims.Panaudia.Entities,
+		ClientID:    g.ClientID,
+		Roles:       g.Roles,
+		Permissions: g.Permissions,
+		Entities:    g.Entities,
 		Issuer:      claims.Issuer,
 	}
 	if claims.ExpiresAt != nil {
@@ -162,7 +178,7 @@ func Mint(key ed25519.PrivateKey, c MintClaims) (string, error) {
 			Audience: jwt.ClaimStrings{c.SpaceID},
 			IssuedAt: jwt.NewNumericDate(c.IssuedAt),
 		},
-		Panaudia: panaudiaClaim{
+		Lasa: &lasaClaim{
 			ClientID:    c.ClientID,
 			Roles:       c.Roles,
 			Permissions: c.Permissions,
@@ -178,14 +194,14 @@ func Mint(key ed25519.PrivateKey, c MintClaims) (string, error) {
 	return jwt.NewWithClaims(jwt.SigningMethodEdDSA, claims).SignedString(key)
 }
 
-// MarshalJSON flattens the registered claims and the panaudia claim into
+// MarshalJSON flattens the registered claims and the lasa claim into
 // one object with aud as a plain string — jwt.RegisteredClaims would
 // marshal aud as an array, which ticket.schema.json forbids.
 func (c ticketClaims) MarshalJSON() ([]byte, error) {
 	m := map[string]any{
-		"iss":      c.Issuer,
-		"iat":      c.IssuedAt,
-		"panaudia": c.Panaudia,
+		"iss":  c.Issuer,
+		"iat":  c.IssuedAt,
+		"lasa": c.grant(),
 	}
 	if len(c.Audience) == 1 {
 		m["aud"] = c.Audience[0]

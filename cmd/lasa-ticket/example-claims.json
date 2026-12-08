@@ -5,7 +5,7 @@
   "aud": "df8c7a85-0702-45e9-a626-a1c147eafce9",
   "_comment_exp": "exp is epoch seconds and the only bound on reuse. Omit and pass --exp 24h to mint, or set it here.",
   "exp": 1893456000,
-  "panaudia": {
+  "lasa": {
     "_comment_client_id": "The connecting client's id; its connection config must carry the same value.",
     "client_id": "6f1c2d3e-8a4b-4c5d-9e0f-1a2b3c4d5e6f",
     "_comment_roles": "Base-profile roles: admin, presenter, moderator, producer, audience. Empty means audience.",

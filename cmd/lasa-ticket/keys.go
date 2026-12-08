@@ -16,7 +16,7 @@ import (
 
 // Key files are PKCS#8 (private) and PKIX/SPKI (public) PEM, the format
 // the tickets/ samples in all three languages read. The server takes
-// the public key as base64 of the raw 32 bytes (PANAUDIA_TICKET_KEY);
+// the public key as base64 of the raw 32 bytes (LASA_TICKET_KEY);
 // keygen and pubkey print that form so nobody converts it by hand.
 
 func cmdKeygen(args []string) error {
@@ -58,7 +58,7 @@ func cmdKeygen(args []string) error {
 		return err
 	}
 	fmt.Fprintf(os.Stderr, "wrote %s (0600) and %s\n", privPath, pubPath)
-	fmt.Printf("PANAUDIA_TICKET_KEY=%s\n", rawPublicB64(pub))
+	fmt.Printf("LASA_TICKET_KEY=%s\n", rawPublicB64(pub))
 	return nil
 }
 
@@ -74,7 +74,7 @@ func cmdPubkey(args []string) error {
 	if err != nil {
 		return err
 	}
-	fmt.Printf("PANAUDIA_TICKET_KEY=%s\n", rawPublicB64(pub))
+	fmt.Printf("LASA_TICKET_KEY=%s\n", rawPublicB64(pub))
 	return nil
 }
 
@@ -139,7 +139,7 @@ func parsePublicPEM(data []byte) (ed25519.PublicKey, error) {
 	return nil, fmt.Errorf("unexpected PEM block %q", block.Type)
 }
 
-// parseRawPublic accepts the PANAUDIA_TICKET_KEY form.
+// parseRawPublic accepts the LASA_TICKET_KEY form.
 func parseRawPublic(b64 string) (ed25519.PublicKey, error) {
 	raw, err := base64.StdEncoding.DecodeString(b64)
 	if err != nil {

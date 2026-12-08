@@ -101,11 +101,12 @@ file together, and the test refuses the pair when they differ.*
 | C-4.3-2 | `aud` MUST be the single-string form, never the array form | S | W |  | hostile client later |
 | C-4.3-3 | `exp`, `nbf` and `iat` are enforced when present. Absent `exp` never expires | S | W | conformance: TestRejectionCodes; TestTicketVerifyRejects | closed |
 | C-4.3-4 | Claims are held to the schema exactly. Any other member, `sub`, `azp`, `jti` included, rejects | S | W | TestTicketVerifySchemaEnforced | hostile client later |
-| C-4.3-5 | `iss`, `aud` and `panaudia` are required | S | W | TestTicketVerifySchemaEnforced | hostile client later |
-| C-4.3-6 | `panaudia.client_id` MUST equal the config's `client_id`, else `0x1A5A02` | S | W | conformance: TestRejectionCodes; TestParseClaimsRejects | closed |
+| C-4.3-5 | `iss`, `aud` and `lasa` are required | S | W | TestTicketVerifySchemaEnforced | hostile client later |
+| C-4.3-6 | `lasa.client_id` MUST equal the config's `client_id`, else `0x1A5A02` | S | W | conformance: TestRejectionCodes; TestParseClaimsRejects | closed |
 | C-4.3-7 | Role names are held to the identifier grammar. Unknown names are refused per profile with `0x1A5A01` | S | W | conformance: TestRejectionCodes; TestValidRoles | closed |
 | C-4.3-8 | Effective access is the union of role rules and ticket permissions | S | W | conformance: TestRulesUnion; TestRulesFor | closed |
 | C-4.3-9 | Only configured signature algorithms are accepted, never `none` | S | W | TestTicketAlgorithmAllowlist | hostile client later |
+| C-4.3-10 | A ticket carrying the legacy claim name `panaudia` in place of `lasa` MUST be accepted identically. One carrying both rejects with `0x1A5A01` | S | W | TestTicketLegacyClaimName | hostile client later |
 
 ### Core §4.4
 
@@ -400,13 +401,13 @@ file together, and the test refuses the pair when they differ.*
 
 | Class | Count |
 |---|---|
-| Assertions | 219 |
-| Server party (S alone or with another) | 167 |
+| Assertions | 220 |
+| Server party (S alone or with another) | 168 |
 | Client party (C alone or with another) | 47 |
-| Wire-observable (W) | 193 |
+| Wire-observable (W) | 194 |
 | Needs fixture (F) | 10 |
 | By inspection (X) | 18 |
-| With a named test today | 172 |
+| With a named test today | 173 |
 | With no test found by name | 47 |
 
 ## Triage after the polite-client pass (2026-09-03)
@@ -414,7 +415,7 @@ file together, and the test refuses the pair when they differ.*
 | Triage | Count |
 |---|---|
 | closed | 94 |
-| hostile client later | 56 |
+| hostile client later | 57 |
 | client harness later | 19 |
 | inspection | 17 |
 | raw layer later | 11 |

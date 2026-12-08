@@ -26,8 +26,8 @@ import (
 
 const usage = `lasa-ticket: keys, minting and checking for LASA tickets
 
-  keygen  [--out DIR]                       new Ed25519 key pair + PANAUDIA_TICKET_KEY
-  pubkey  KEY.pem                           PANAUDIA_TICKET_KEY value for an existing key
+  keygen  [--out DIR]                       new Ed25519 key pair + LASA_TICKET_KEY
+  pubkey  KEY.pem                           LASA_TICKET_KEY value for an existing key
   mint    --key private.pem CLAIMS.json     sign a claims file (validated, then self-verified)
           [--exp DUR] [--nbf DUR] [--iss NAME] [--out FILE]
   verify  TOKEN (--pub public.pem | --raw B64) [--space ID] [--ignore-time]

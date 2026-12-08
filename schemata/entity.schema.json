@@ -1,7 +1,7 @@
 {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "$id": "https://panaudia.com/schemata/entity.schema.json",
-    "title": "Panaudia Entity Schema",
+    "title": "LASA Entity Schema",
     "type": "object",
     "additionalProperties": false,
     "required": [

@@ -12,7 +12,7 @@ const goodClaims = `{
   "iss": "test",
   "aud": "space-1",
   "exp": 4102444800,
-  "panaudia": {
+  "lasa": {
     "client_id": "client-1",
     "roles": ["presenter"],
     "permissions": {"set": ["app."], "read": ["app."]},
@@ -52,14 +52,14 @@ func TestParseClaimsRoundTrip(t *testing.T) {
 
 func TestParseClaimsRejects(t *testing.T) {
 	cases := map[string]string{
-		"array aud":      `{"iss":"t","aud":["space-1"],"panaudia":{"client_id":"c"}}`,
-		"iat present":    `{"iss":"t","aud":"space-1","iat":1,"panaudia":{"client_id":"c"}}`,
-		"unknown key":    `{"iss":"t","aud":"space-1","jti":"x","panaudia":{"client_id":"c"}}`,
-		"no client_id":   `{"iss":"t","aud":"space-1","panaudia":{}}`,
-		"no aud":         `{"iss":"t","panaudia":{"client_id":"c"}}`,
-		"no iss":         `{"aud":"space-1","panaudia":{"client_id":"c"}}`,
-		"trailing data":  `{"iss":"t","aud":"space-1","panaudia":{"client_id":"c"}} {}`,
-		"unknown nested": `{"iss":"t","aud":"space-1","panaudia":{"client_id":"c","extra":1}}`,
+		"array aud":      `{"iss":"t","aud":["space-1"],"lasa":{"client_id":"c"}}`,
+		"iat present":    `{"iss":"t","aud":"space-1","iat":1,"lasa":{"client_id":"c"}}`,
+		"unknown key":    `{"iss":"t","aud":"space-1","jti":"x","lasa":{"client_id":"c"}}`,
+		"no client_id":   `{"iss":"t","aud":"space-1","lasa":{}}`,
+		"no aud":         `{"iss":"t","lasa":{"client_id":"c"}}`,
+		"no iss":         `{"aud":"space-1","lasa":{"client_id":"c"}}`,
+		"trailing data":  `{"iss":"t","aud":"space-1","lasa":{"client_id":"c"}} {}`,
+		"unknown nested": `{"iss":"t","aud":"space-1","lasa":{"client_id":"c","extra":1}}`,
 	}
 	for name, in := range cases {
 		if _, err := ParseClaims([]byte(in)); err == nil {

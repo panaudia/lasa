@@ -33,8 +33,8 @@ follow the core identifier grammar.
 ## 2. Roles
 
 There are five roles: `admin`, `presenter`, `moderator`, `producer` and
-`audience`. Ticketed connections carry roles in the ticket
-(`panaudia.roles`). A ticket with an absent or empty roles claim, and
+`audience`. Ticketed connections carry roles in the ticket (the `roles`
+member of its `lasa` claim). A ticket with an absent or empty roles claim, and
 every unticketed connection, is granted exactly `audience`. [P-2-1] The
 core carries role names opaquely (core §4.3), and this profile
 is where they gain meaning and where unknown ones are refused. A ticket
