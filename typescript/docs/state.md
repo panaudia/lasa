@@ -50,8 +50,9 @@ await client.writeState(
 `writeState` publishes the ops on the client's state source track.
 Each call is one message. A `group` op asks the server to apply its
 members together. It is a hint, not a transaction (§6.1 gives it no
-consistency guarantee), and a group over the server's op cap is
-dropped whole:
+consistency guarantee). The server judges each member alone: one it
+refuses is dropped and the rest are applied. A group of any size is
+accepted, and the server may deliver a large one as several groups:
 
 ```ts
 await client.writeState({

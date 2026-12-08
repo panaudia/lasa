@@ -61,7 +61,7 @@ func ClientSweepScope(clientID string) string { return ClientKey(clientID) }
 // ClientClaimGroup is the connection-level claim write: exactly one
 // per connection, written BEFORE any entity's AdmissionGroup (its own
 // group — the claim never shares a group with an attr-heavy entity,
-// which could overflow the core §6.1 op cap). Zero-entity observer
+// which the core §6.1 delivery bound would split). Zero-entity observer
 // connections write this and nothing else.
 func ClientClaimGroup(clientID string) wire.Group {
 	return wire.Group{Ops: []wire.StateMessage{

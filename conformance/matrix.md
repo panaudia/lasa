@@ -52,7 +52,7 @@ file together, and the test refuses the pair when they differ.*
 | Id | Assertion | Party | Obs | Tests | Triage |
 |---|---|---|---|---|---|
 | C-3.1-1 | The subscribe authorization table: owner (plus profile grants) for entity sinks, own client only for state sinks, anyone for presence, the space only for sources | S | W | conformance: TestSinkOffering; TestAuthzMatrix, TestE2EUnauthorizedSink | closed |
-| C-3.1-2 | A client MAY announce only its own `source` namespaces. An out-of-binding subscribe or announce MUST be rejected | S | W |  | hostile client later |
+| C-3.1-2 | A client MAY publish only its own `source` namespaces (PUBLISH_NAMESPACE). An out-of-binding subscribe or namespace publication MUST be rejected | S | W |  | hostile client later |
 
 ### Core §3.2
 
@@ -61,7 +61,18 @@ file together, and the test refuses the pair when they differ.*
 | C-3.2-1 | The server renders a sink only while at least one subscription is active | S | X | TestReleaseStopsUnpublishedRender | inspection |
 | C-3.2-2 | A new sink subscription joins at live with no history | S | W | conformance: TestSinkIdsAcrossChurn | closed |
 | C-3.2-3 | Concurrent formats on one sink are permitted, each flowing during overlap | S | W | conformance: TestSinkConcurrentFormats | closed |
-| C-3.2-4 | On entity departure its sink tracks end and live subscriptions are closed with SUBSCRIBE_DONE | S | W | conformance: TestSinkEndsOnDeparture; TestDropEntityEndsTracks | closed |
+| C-3.2-4 | On entity departure its sink tracks end and live subscriptions are closed with PUBLISH_DONE, status TRACK_ENDED | S | W | conformance: TestSinkEndsOnDeparture; TestDropEntityEndsTracks | closed |
+
+### Core §3.3
+
+| Id | Assertion | Party | Obs | Tests | Triage |
+|---|---|---|---|---|---|
+| C-3.3-1 | On admission the space subscribes to the `mono-object` source track of every entity the connection instantiates | S | W | conformance: TestSourceSubscriptions; TestE2EPublishAudioAndPose | closed |
+| C-3.3-2 | On admission the space subscribes to the `state` track in the client's source namespace | S | W | conformance: TestSourceSubscriptions; TestE2EStateSyncAndReconnect | closed |
+| C-3.3-3 | The space MUST NOT require a namespace publication (PUBLISH_NAMESPACE) before it subscribes | S | W | conformance: TestSourceSubscriptions; TestE2EPublishAudioAndPose | closed |
+| C-3.3-4 | A client MUST accept the space's subscription to every source track of its own, including for an entity that never sends | C | W |  | client harness later |
+| C-3.3-5 | A client SHOULD NOT send on a source track before it has accepted the space's subscription to it | C | W |  | client harness later |
+| C-3.3-6 | A client SHOULD reject a subscription to any track that is not one of its own source tracks | C | W |  | client harness later |
 
 ### Core §4.1
 
@@ -190,9 +201,11 @@ file together, and the test refuses the pair when they differ.*
 |---|---|---|---|---|---|
 | C-6.1-1 | Two operations, `set` and `clear`. Values are opaque, at most 64 KiB | S | W | TestSilentDrops | hostile client later |
 | C-6.1-2 | Every op gets a seq from one monotonic incrementing run | S | W | conformance: TestSeqAndFlatStore | closed |
-| C-6.1-3 | Group op count is capped. An over-cap group is dropped whole, never partially applied | S | W | TestServerWriteCaps, TestGroupDeliveredWhole | hostile client later |
+| C-6.1-3 | *Retired 2026-12-08*, MUST NOT be reused (formerly: group op count capped, an over-cap group dropped whole) | S | X |  | inspection |
 | C-6.1-4 | The store is flat. Clearing a parent removes nothing | S | W | conformance: TestSeqAndFlatStore | closed |
 | C-6.1-5 | Clients MUST ignore an op whose seq is at or below the current one for that key | C | W | TestResurrectionGuard, store.test.ts | client harness later |
+| C-6.1-6 | Each op of a group is judged alone. A refused op is dropped and the other ops of the group are applied | S | W | conformance: TestGroupIsNotATransaction; TestGroupRefusedOpDroppedAlone | closed |
+| C-6.1-7 | A group is never refused for its size. The server MAY deliver a written group as several consecutive groups | S | W | conformance: TestGroupIsNotATransaction; TestClientGroupOverCapIsSplit, TestServerWriteCaps | closed |
 
 ### Core §6.2
 
@@ -203,13 +216,14 @@ file together, and the test refuses the pair when they differ.*
 | C-6.2-3 | Silent drop on parse failure | S | W | TestSilentDrops | hostile client later |
 | C-6.2-4 | Silent drop on key grammar or 512-byte violation | S | W | TestSilentDrops | hostile client later |
 | C-6.2-5 | Silent drop on value over 64 KiB | S | W | TestSilentDrops | hostile client later |
-| C-6.2-6 | Silent drop on group over cap | S | W | TestServerWriteCaps | hostile client later |
+| C-6.2-6 | *Retired 2026-12-08*, MUST NOT be reused (formerly: silent drop on group over cap) | S | X |  | inspection |
 | C-6.2-7 | Silent drop when denied by role or permission rules | S | W | TestSilentDrops | hostile client later |
 | C-6.2-8 | Silent drop when the op arrives after the disconnect sweep has begun. A superseded connection's in-flight writes are never applied for the successor | S | W | TestSweptGenerationWriteDropped | hostile client later |
 | C-6.2-9 | A write under a `set` or `clear` grant without `read` is applied and its echo dropped | S | W | TestEchoCorners | hostile client later |
 | C-6.2-10 | A write outside the subscribed prefixes produces no echo on that connection | S | W | TestOutOfScopeAdvancesLiveFrontier | hostile client later |
 | C-6.2-11 | Clients SHOULD subscribe to what they write | C | X |  | inspection |
 | C-6.2-12 | Silent drop when the key matches no write grant | S | W | TestSilentDrops | hostile client later |
+| C-6.2-13 | A server SHOULD record a warning for each op it drops, for the operator | S | X | TestSilentDrops, TestGroupRefusedOpDroppedAlone | inspection |
 
 ### Core §6.3
 
@@ -401,23 +415,23 @@ file together, and the test refuses the pair when they differ.*
 
 | Class | Count |
 |---|---|
-| Assertions | 220 |
-| Server party (S alone or with another) | 168 |
-| Client party (C alone or with another) | 47 |
-| Wire-observable (W) | 194 |
+| Assertions | 229 |
+| Server party (S alone or with another) | 174 |
+| Client party (C alone or with another) | 50 |
+| Wire-observable (W) | 200 |
 | Needs fixture (F) | 10 |
-| By inspection (X) | 18 |
-| With a named test today | 173 |
-| With no test found by name | 47 |
+| By inspection (X) | 21 |
+| With a named test today | 177 |
+| With no test found by name | 52 |
 
 ## Triage after the polite-client pass (2026-09-03)
 
 | Triage | Count |
 |---|---|
-| closed | 94 |
-| hostile client later | 57 |
-| client harness later | 19 |
-| inspection | 17 |
+| closed | 99 |
+| hostile client later | 55 |
+| client harness later | 22 |
+| inspection | 20 |
 | raw layer later | 11 |
 | acoustic harness later | 8 |
 | fixture item later | 7 |

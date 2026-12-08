@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"reflect"
 	"sync"
 	"testing"
 	"time"
@@ -255,27 +256,92 @@ func TestSweptGenerationWriteDropped(t *testing.T) {
 }
 
 // L2: the silent-drop causes produce no seq, no log entry, no delivery.
+// Each refused op is reported once through OnWriteDropped.
 func TestSilentDrops(t *testing.T) {
-	e, _ := newTestEngine(t, func(c *Config) { c.GroupOpCap = 2 })
+	var drops []WriteDrop
+	e, _ := newTestEngine(t, func(c *Config) {
+		c.OnWriteDropped = func(d WriteDrop) { drops = append(drops, d) }
+	})
 	scoped, _ := e.Register("c1", Rules{Set: []string{"app.mine"}, Read: []string{""}})
 	head := e.Head()
 
 	_ = scoped.Write(set("app.other.k", "denied"))  // no grant
 	_ = scoped.Write(set("App.Bad", "invalid key")) // invalid key
 	_ = scoped.Write(wire.Set{Key: "app.mine.big", Value: make([]byte, wire.MaxValueLen+1)})
-	_ = scoped.Write(wire.Group{Ops: []wire.StateMessage{ // over-cap group
-		set("app.mine.a", "1"), set("app.mine.b", "2"), set("app.mine.c", "3"),
-	}})
-	_ = scoped.Write(wire.Group{Ops: []wire.StateMessage{ // one denied op drops the group whole
-		set("app.mine.a", "1"), set("app.other.b", "2"),
-	}})
 	if e.Head() != head {
 		t.Fatalf("head advanced %d → %d; some drop was not silent", head, e.Head())
+	}
+	want := []WriteDrop{
+		{ClientID: "c1", Key: "app.other.k", Reason: DropDenied},
+		{ClientID: "c1", Key: "App.Bad", Reason: DropKey},
+		{ClientID: "c1", Key: "app.mine.big", Reason: DropValue},
+	}
+	if !reflect.DeepEqual(drops, want) {
+		t.Fatalf("drops = %+v, want %+v", drops, want)
 	}
 	_ = scoped.Write(set("app.mine.ok", "1"))
 	if e.Head() != head+1 {
 		t.Fatal("granted write must land")
 	}
+}
+
+// A group is a hint, not a transaction (lasa-core.md §6.1): a refused op
+// is dropped alone and reported, and the rest of its group is applied.
+func TestGroupRefusedOpDroppedAlone(t *testing.T) {
+	var drops []WriteDrop
+	e, _ := newTestEngine(t, func(c *Config) {
+		c.OnWriteDropped = func(d WriteDrop) { drops = append(drops, d) }
+	})
+	scoped, _ := e.Register("c1", Rules{Set: []string{"app.mine"}, Read: []string{""}})
+	s, _ := e.Attach(scoped, []string{""}, nil)
+	drainCatchUp(t, s)
+	head := e.Head()
+
+	_ = scoped.Write(wire.Group{Ops: []wire.StateMessage{
+		set("app.mine.a", "1"), set("app.other.b", "2"), set("app.mine.c", "3"),
+	}})
+	if got := e.Head() - head; got != 2 {
+		t.Fatalf("applied %d ops, want the 2 allowed ones", got)
+	}
+	want := []WriteDrop{{ClientID: "c1", Key: "app.other.b", Reason: DropDenied, InGroup: true}}
+	if !reflect.DeepEqual(drops, want) {
+		t.Fatalf("drops = %+v, want %+v", drops, want)
+	}
+	g, ok := liveNext(t, s).(wire.Group)
+	if !ok || len(g.Ops) != 2 {
+		t.Fatalf("live delivery = %#v, want one group of the 2 applied ops", g)
+	}
+
+	// A group whose ops are all refused applies nothing.
+	_ = scoped.Write(wire.Group{Ops: []wire.StateMessage{set("app.other.x", "1"), set("app.other.y", "2")}})
+	if e.Head() != head+2 {
+		t.Fatal("a group of refused ops must apply nothing")
+	}
+}
+
+// No group is refused for its size: a client group over the delivery
+// cap is applied in full, as consecutive groups under the cap.
+func TestClientGroupOverCapIsSplit(t *testing.T) {
+	var drops []WriteDrop
+	e, _ := newTestEngine(t, func(c *Config) {
+		c.GroupOpCap = 2
+		c.OnWriteDropped = func(d WriteDrop) { drops = append(drops, d) }
+	})
+	w, _ := e.Register("w", allAccess)
+	s, _ := e.Attach(w, []string{""}, nil)
+	drainCatchUp(t, s)
+	head := e.Head()
+
+	_ = w.Write(wire.Group{Ops: []wire.StateMessage{
+		set("a.1", "1"), set("a.2", "2"), set("a.3", "3"), set("a.4", "4"), set("a.5", "5"),
+	}})
+	if got := e.Head() - head; got != 5 {
+		t.Fatalf("applied %d ops of an over-cap group, want all 5", got)
+	}
+	if len(drops) != 0 {
+		t.Fatalf("an over-cap group reported drops: %+v", drops)
+	}
+	assertChunked(t, s, 5, 2)
 }
 
 // L3: ErrLagged terminates the subscription object only — the connection,
@@ -516,10 +582,11 @@ func TestGCFlushMovesWatermark(t *testing.T) {
 	}
 }
 
-// E1 (spec-audit 2026-08-21): server-authored writes obey the same caps
-// as client writes — violations error loudly, and over-cap groups
-// (Write and the disconnect sweep alike) are applied as consecutive
-// chunks, so delivery never sees an over-cap group from any author.
+// E1 (spec-audit 2026-08-21): server-authored writes obey the same key
+// and value limits as client writes — violations error loudly — and
+// over-cap groups (Write and the disconnect sweep alike) are applied as
+// consecutive chunks, so delivery never sees an over-cap group from any
+// author.
 func TestServerWriteCaps(t *testing.T) {
 	e, _ := newTestEngine(t, func(c *Config) { c.GroupOpCap = 2 })
 	if err := e.Write(wire.Set{Key: "big", Value: make([]byte, wire.MaxValueLen+1)}); err == nil {

@@ -4,6 +4,7 @@ import (
 	"crypto/rand"
 	"errors"
 	"fmt"
+	"log/slog"
 	"sort"
 	"time"
 
@@ -30,12 +31,43 @@ var (
 type Config struct {
 	LogEntries       int           // broadcast window, entries (default 4096)
 	LogBytes         int           // broadcast window, bytes (default 16 MiB)
-	GroupOpCap       int           // max ops per client-written group (default 64)
+	GroupOpCap       int           // max ops per delivered group; larger batches are split (default 64)
 	TombstoneTTL     time.Duration // wall-clock tombstone retention (default 6h)
 	FrontierInterval time.Duration // live-lane frontier cadence (default 1s)
 	Clock            func() time.Time
 	Epoch            *[wire.EpochSize]byte // test override; nil = crypto/rand
+
+	// OnWriteDropped is called once for each client-written op the
+	// engine refuses (lasa-core.md §6.2). The client is told nothing:
+	// this is the space's own warning. It runs on the engine's actor,
+	// so it must not block or call back into the engine. Nil takes the
+	// default, which logs at warn level through slog, a few per
+	// connection.
+	OnWriteDropped func(WriteDrop)
 }
+
+// WriteDrop describes one refused client write.
+type WriteDrop struct {
+	ClientID string
+	Key      string     // empty when the message carried no usable key
+	Reason   DropReason // why it was refused
+	InGroup  bool       // the op arrived inside a group; its neighbours were applied
+}
+
+// DropReason names a §6.2 silent-drop cause.
+type DropReason string
+
+const (
+	DropKey    DropReason = "key"    // key grammar or length
+	DropValue  DropReason = "value"  // value over 64 KiB
+	DropDenied DropReason = "denied" // no rule or grant allows the write
+	DropClosed DropReason = "closed" // the connection's sweep has begun
+	DropKind   DropReason = "kind"   // not a set, clear or group
+)
+
+// dropLogLimit bounds the default warning log per connection, so a
+// client that writes refused ops in a loop cannot flood the log.
+const dropLogLimit = 8
 
 func (c *Config) defaults() {
 	if c.LogEntries == 0 {
@@ -55,6 +87,27 @@ func (c *Config) defaults() {
 	}
 	if c.Clock == nil {
 		c.Clock = time.Now
+	}
+	if c.OnWriteDropped == nil {
+		c.OnWriteDropped = logWriteDrop()
+	}
+}
+
+// logWriteDrop is the default OnWriteDropped: one slog warning per
+// refused op, capped per client id.
+func logWriteDrop() func(WriteDrop) {
+	seen := map[string]int{}
+	return func(d WriteDrop) {
+		n := seen[d.ClientID]
+		if n > dropLogLimit {
+			return
+		}
+		seen[d.ClientID] = n + 1
+		if n == dropLogLimit {
+			slog.Warn("state: further dropped writes from this client are not logged", "client", d.ClientID)
+			return
+		}
+		slog.Warn("state: write dropped", "client", d.ClientID, "key", d.Key, "reason", string(d.Reason), "in_group", d.InGroup)
 	}
 }
 
@@ -202,13 +255,20 @@ func (c *Conn) ClientID() string { return c.clientID }
 func (c *Conn) Done() <-chan struct{} { return c.done }
 
 // Write applies client-authored ops (Set, Clear, or one Group per
-// message). All rejections are silent, per lasa-core.md §6.2: denied by
-// rules, no matching grant, value over 64 KiB, over-cap group, or a
-// closed (swept) generation. It returns only engine-lifecycle errors.
+// message). All rejections are silent to the client, per lasa-core.md
+// §6.2: an invalid key, a value over 64 KiB, a write no rule allows, or
+// a closed (swept) generation. Each refused op is refused alone and
+// reported through Config.OnWriteDropped. A group is not atomic: its
+// allowed ops are applied whatever becomes of the others. It returns
+// only engine-lifecycle errors.
 func (c *Conn) Write(msgs ...wire.StateMessage) error {
 	return c.e.do(func() {
 		if c.closed {
-			return // invariant L1: no writes from a swept generation
+			// invariant L1: no writes from a swept generation
+			for _, m := range msgs {
+				c.e.dropAll(c, m, DropClosed)
+			}
+			return
 		}
 		for _, m := range msgs {
 			c.e.applyClient(c, m)
@@ -329,10 +389,10 @@ func validateServerOps(m wire.StateMessage) error {
 }
 
 // applyChunked applies ops as consecutive groups of at most GroupOpCap.
-// The group cap exists because an over-large group is a forced-resync
+// The cap exists because an over-large group is a forced-resync
 // primitive against every subscriber's delivery window — which is true
-// regardless of author, so server-side groups (sweeps, admissions)
-// chunk rather than exempt themselves. Atomicity is the caller's actor
+// regardless of author, so every batch (client groups, sweeps,
+// admissions) is chunked and none is refused for its size. Atomicity is the caller's actor
 // event, not the group: consecutive seqs and no attach cut inside are
 // preserved across the chunks. Actor-owned.
 func (e *Engine) applyChunked(ops []wire.StateMessage) {
@@ -344,39 +404,81 @@ func (e *Engine) applyChunked(ops []wire.StateMessage) {
 }
 
 // applyClient enforces the silent-drop causes for one client message.
-// A group is validated whole and dropped whole (state-engine-design.md
-// §3): partial application would betray the applied-together hint.
+// Each op stands alone (lasa-core.md §6.1): a group is a hint that its
+// ops belong together, never a transaction. A refused op is dropped and
+// reported, the rest of its group is applied, and a group of any size
+// is accepted and split to the delivery cap.
 func (e *Engine) applyClient(c *Conn, m wire.StateMessage) {
 	switch v := m.(type) {
 	case wire.Group:
-		if len(v.Ops) > e.cfg.GroupOpCap {
-			return
-		}
+		allowed := make([]wire.StateMessage, 0, len(v.Ops))
 		for _, op := range v.Ops {
-			if !e.clientOpAllowed(c, op) {
-				return
+			if reason, ok := clientOpAllowed(c, op); !ok {
+				e.drop(c, op, reason, true)
+				continue
 			}
+			allowed = append(allowed, op)
 		}
-		e.applyGroup(v.Ops)
+		e.applyChunked(allowed)
 	case wire.Set, wire.Clear:
-		if !e.clientOpAllowed(c, m) {
+		if reason, ok := clientOpAllowed(c, m); !ok {
+			e.drop(c, m, reason, false)
 			return
 		}
 		e.applyGroup([]wire.StateMessage{m})
 	default:
 		// frontier/begin have no upstream meaning; drop.
+		e.drop(c, m, DropKind, false)
 	}
 }
 
-func (e *Engine) clientOpAllowed(c *Conn, m wire.StateMessage) bool {
+// clientOpAllowed reports whether c may write m, and if not, why.
+func clientOpAllowed(c *Conn, m wire.StateMessage) (DropReason, bool) {
 	switch v := m.(type) {
 	case wire.Set:
-		return ident.ValidKey(v.Key) && len(v.Value) <= wire.MaxValueLen && c.rules.MaySet(v.Key)
+		switch {
+		case !ident.ValidKey(v.Key):
+			return DropKey, false
+		case len(v.Value) > wire.MaxValueLen:
+			return DropValue, false
+		case !c.rules.MaySet(v.Key):
+			return DropDenied, false
+		}
+		return "", true
 	case wire.Clear:
-		return ident.ValidKey(v.Key) && c.rules.MayClear(v.Key)
+		switch {
+		case !ident.ValidKey(v.Key):
+			return DropKey, false
+		case !c.rules.MayClear(v.Key):
+			return DropDenied, false
+		}
+		return "", true
 	default:
-		return false
+		return DropKind, false // a group inside a group, or a downstream-only message
 	}
+}
+
+// drop reports one refused client op. Actor-owned.
+func (e *Engine) drop(c *Conn, m wire.StateMessage, reason DropReason, inGroup bool) {
+	d := WriteDrop{ClientID: c.clientID, Reason: reason, InGroup: inGroup}
+	switch v := m.(type) {
+	case wire.Set:
+		d.Key = v.Key
+	case wire.Clear:
+		d.Key = v.Key
+	}
+	e.cfg.OnWriteDropped(d)
+}
+
+// dropAll reports every op of m as refused for one reason. Actor-owned.
+func (e *Engine) dropAll(c *Conn, m wire.StateMessage, reason DropReason) {
+	if g, ok := m.(wire.Group); ok {
+		for _, op := range g.Ops {
+			e.drop(c, op, reason, true)
+		}
+		return
+	}
+	e.drop(c, m, reason, false)
 }
 
 // applyGroup assigns seqs, updates the compacted map, and appends one
