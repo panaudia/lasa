@@ -1,13 +1,13 @@
 # LASA Base Profile
 
-*Draft 1, 2026-07-27. Companion to `lasa-core.md`. This profile
+*Draft 1, 2026-12-08. Companion to `lasa-core.md`. This profile
 claims the reserved `lasa.` key prefix and defines the standard key
 vocabulary, the role definitions, and key lifetime semantics. The
 three are one unit: a vocabulary without who-may-write is unusable,
 and roles without a vocabulary have nothing to protect.*
 
 This profile is not optional. Every conforming Space implements it
-(`lasa-core.md` §1.1), because the split between core and profile is
+(core §1.1), because the split between core and profile is
 machinery versus vocabulary, not a feature boundary. The sync
 machinery itself stays content-blind. Nothing below is required for
 it to operate, and the reference server's mixer reading these keys
@@ -36,25 +36,25 @@ There are five roles: `admin`, `presenter`, `moderator`, `producer` and
 `audience`. Ticketed connections carry roles in the ticket
 (`panaudia.roles`). A ticket with an absent or empty roles claim, and
 every unticketed connection, is granted exactly `audience`. [P-2-1] The
-core carries role names opaquely (`lasa-core.md` §4.3), and this profile
+core carries role names opaquely (core §4.3), and this profile
 is where they gain meaning and where unknown ones are refused. A ticket
 bearing a role name outside this vocabulary rejects the connection at
-admission as an invalid ticket (`lasa-core.md` §4.6, `0x1A5A01`).
+admission as an invalid ticket (core §4.6, `0x1A5A01`).
 [P-2-2]
 
 Roles are compact aliases over the core's prefix-rule machinery
-(`lasa-core.md` §6.4). A connection's effective access is the union of
+(core §6.4). A connection's effective access is the union of
 its roles' rules below and its ticket's explicit `permissions` grants.
 Permissions may target any prefix, including `lasa.`, which gives a
 fine-grained grant without the full role. [P-2-12] Value-level rules
 (allowed values, §5's admin protection) apply regardless of how write
 access was obtained, and they are consumer-side. The store is
-profile-blind (`lasa-core.md` §6.1), so a write outside a key's
+profile-blind (core §6.1), so a write outside a key's
 documented values is accepted, echoed and delivered like any other, and
 it simply has no effect. Consumers ignore it, and whatever value last
 took effect stands. [P-2-10] Scopes below match exact key or
 dot-extended prefix, per the core, and the any-entity grants expand to
-`*`-segment scopes (`lasa-core.md` §6.4).
+`*`-segment scopes (core §6.4).
 
 ### audience
 
@@ -77,7 +77,7 @@ be able to see that they are muted.)
 
 A `presenter` has everything `audience` has, plus the connect-time
 admission privilege: a presenter ticket may carry ad-hoc entity
-definitions directly in the Connection Config (`lasa-core.md` §4.2).
+definitions directly in the Connection Config (core §4.2).
 [P-2-5]
 
 ### moderator
@@ -113,9 +113,9 @@ overrides, `clear` reverts to the documented default (absence means
 the default).
 
 A producer may also subscribe to any entity's sink tracks ("listening
-through e's ears", the privacy statement in `lasa-core.md` §3.1),
+through e's ears", the privacy statement in core §3.1),
 because monitoring what listeners hear is part of the desk. [P-2-8] Sink
-formats carry no role gate (`lasa-core.md` §3). Any connection that may
+formats carry no role gate (core §3). Any connection that may
 subscribe a sink may take it in any format the space offers.
 
 ### admin
@@ -209,7 +209,7 @@ connection and gates admission until expiry. [P-5-3] [P-5-4] A value of
 unix-seconds timestamp. [P-5-2] A kick is a block with a short expiry.
 Enforcement is the server acting as profile consumer. At admission the
 check runs after ticket verification and before entity admission
-(`lasa-core.md` §4.4, and §4.6 for the code, `0x1A5A06`).
+(core §4.4, and §4.6 for the code, `0x1A5A06`).
 
 Admin is unblockable. A connection whose ticket bears `admin` is immune
 to every block, `client.blocked` entries and role blocks alike,
@@ -325,7 +325,7 @@ them.
 default) is the shared space. `"head"` pins the source relative to every
 listener's head, an aural HUD, an angel on the shoulder. Head-frame
 entities appear on the presence track with the krecord head-frame flag
-set (`lasa-core.md` §7), and their presence poses are head-relative, not
+set (core §7), and their presence poses are head-relative, not
 world positions. Two consequences were pinned on 2026-08-05. Head-frame
 entities are source-only: they have no world position, so their own sink
 tracks are refused (nothing defines what they would hear). [P-6-10] They
@@ -341,8 +341,8 @@ is ignored and the entity's pose is its initial-pose. Presence reflects
 the enforced pose, never the sent one. [P-6-12]
 
 **Initial pose** (config, not a state key). An entity definition's
-`initial-pose` (`lasa-core.md` §4.2, coordinate conventions per its
-§5.1) positions the entity at join. Its pose is the initial-pose until
+`initial-pose` (core §4.2, coordinate conventions per core §5.1)
+positions the entity at join. Its pose is the initial-pose until
 the first accepted packet pose supersedes it, and it remains so for
 `dof` 0.
 The value is consumed at admission and never materialized into state.

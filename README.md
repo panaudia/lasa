@@ -9,7 +9,7 @@ A protocol for live, object-based, spatial audio streaming.
 - Binaural and ambisonic sinks
 - Audio and pose data in the same packet
 - Real-time DB for state
-- Built on Media over QUIC
+- Built on Media over QUIC (MoQ Transport draft 16)
 - MIT licenced
 
 ### Design

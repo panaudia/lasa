@@ -4,7 +4,7 @@
 `sdks/typescript` (the old-panaudia SDK), importing nothing from it:
 the portable core is **copied** here, succession-style, exactly as
 `panaudia-engine` copied the DSP Layer 1 (decision 2026-08-05; plan:
-`lasa/plan/panaudia-server-build.md` P6).
+`lasa-planning/plan/archive/panaudia-server-build.md` P6).
 
 - **Source:** `sdks/typescript` at repo commit
   `78ac685e703b4997f0c80695d7131a4abad6eed8` (2026-06-17).
@@ -121,7 +121,7 @@ the portable core is **copied** here, succession-style, exactly as
    `transport/types.ts`, dropping the never-used `AUTHENTICATED`
    member.
 8. (pre-publication review, 2026-08-24; ledger
-   `lasa-planning/plan/ts-publication-review-2026-08-24.md`): pruned
+   `lasa-planning/plan/archive/ts-publication-review-2026-08-24.md`): pruned
    the copied transport layer further. Gone from `connection.ts`:
    `DatagramSender`, `getIncomingStreams`, `getDatagrams`,
    `getDatagramReader`, `revertToMainDatagramMode`,
@@ -166,8 +166,8 @@ the portable core is **copied** here, succession-style, exactly as
   the per-entity send path. `capture-encoder.ts` descends from the old
   SDK's `capture-encoder.ts` with LASA framing — each Opus packet
   becomes a `MonoObjectPacket` (pose + audio) sent as an
-  OBJECT_DATAGRAM whose groupId is the gapless sequence (§5.2), not
-  the old timestamp-ms/objectId scheme; the pose is read from the
+  OBJECT_DATAGRAM whose groupId is the gapless sequence
+  (`lasa-core.md` §5.1), not the old timestamp-ms/objectId scheme; the pose is read from the
   shared `PoseCell` at datagram-framing time (the head-rotation
   freshness rule — the pose on a packet is deliberately NEWER than
   the audio in it). `pose-cell.ts` is new: a seqlock over a 56-byte

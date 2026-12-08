@@ -1,8 +1,8 @@
 # Fixture contract
 
 *Written 2026-09-03 from the evidence of extracting the e2e corpus
-into this package (plan/conformance-suite.md §2.3 and §2.6 step 3).
-Every item is a declared fact about the implementation under test,
+into this package (`lasa-planning/plan/conformance-suite.md` §2.3 and
+§2.6 step 3). Every item is a declared fact about the implementation under test,
 never a control over it. An implementation that cannot supply an
 item is reported "not exercised" for the rows that need it, not
 failed.*

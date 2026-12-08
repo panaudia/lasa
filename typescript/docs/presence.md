@@ -23,7 +23,7 @@ A `RosterEntry` holds:
 - `loudness`, an 8-bit level. `loudnessToDBFS` converts it to dBFS,
   and `LOUDNESS_SILENT` (255) converts to negative infinity.
 - `headFrame`, true when the entity is head-framed rather than
-  world-framed (`lasa-core.md` §3).
+  world-framed (`lasa-core.md` §7).
 
 The roster includes the client's own entities. Applications that
 draw other participants filter by id.

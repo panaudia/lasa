@@ -1,10 +1,10 @@
 # LASA Core
 
-The LASA Core defines the audio and data tracks LASA uses and how
-they are carried in MoQ, together with the low-level machinery of
-LASA's distributed state system. The meaning of the state is not
-defined here. It lives in the companion document
-`lasa-base-profile.md`.
+*Draft 1, 2026-12-08. Companion to `lasa-base-profile.md`. The LASA
+Core defines the audio and data tracks LASA uses and how they are
+carried in MoQ, together with the low-level machinery of LASA's
+distributed state system. The meaning of the state is not defined
+here. It lives in the base profile.*
 
 ## 1. Introduction
 
@@ -28,6 +28,13 @@ LASA commits to MoQ rather than defining an agnostic packet format.
 MoQ serves as the session, subscription and identity layer. Track
 identity carries what would otherwise be per-packet header fields,
 and subscription is the format negotiation.
+
+The MoQ version is draft 16 of MoQ Transport
+(`draft-ietf-moq-transport-16`), and every MoQ message, parameter and
+term used in this document is that draft's. The draft negotiates its
+version outside the session, so a LASA connection names it with the
+token `moqt-16`, as the ALPN on raw QUIC and as the offered
+subprotocol on WebTransport (§9).
 
 ### 1.1 Core and profiles
 
@@ -226,8 +233,8 @@ optional. The schema deliberately spans both layers. `id`, `attrs`,
 `initial-pose` and the two declarations below are core. `name`,
 `priority`, `heard-in`/`hears`, `frame`, `dof` and `render` are
 base-profile vocabulary whose semantics live in the profile (base
-profile §6). One
-schema carries both because the base profile is not optional (§1.1).
+profile §6). One schema carries both because the base profile is not
+optional (§1.1).
 
 **Quality and redundancy declarations.** An entity definition MAY carry
 two declarations about its audio path, meaning the stream it publishes
@@ -923,6 +930,7 @@ The values below are normative. [C-9-1]
 
 | Constant | Value |
 |---|---|
+| MoQ Transport version | `draft-ietf-moq-transport-16`, ALPN and WebTransport subprotocol `moqt-16` |
 | Connection Config SETUP parameter key | `0x1A5A1` |
 | State subscribe SUBSCRIBE parameter key | `0x1A5A3` |
 | Session error codes | `0x1A5A00`–`0x1A5A0A` (§4.6, with `0x1A5A03` retired and never reused) |

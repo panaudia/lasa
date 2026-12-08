@@ -18,13 +18,16 @@ file together, and the test refuses the pair when they differ.*
   two ids.
 - Ids are section-scoped and never renumbered. A retired assertion
   keeps its id with a retired note. Prefixes: `C` core, `P` base
-  profile, `D` diagnostics.
+  profile. The `D` diagnostics rows are parked in
+  `matrix-diagnostics.md` until the diagnostics document returns.
 - **Party**: S server, C client, B both as codec peers, I issuer.
 - **Obs**: W wire-observable, F needs a fixture item, X by
   inspection only.
-- **Debug**: the §8 event or sample that corroborates the assertion.
-  An assertion passes on its wire effect and never on a debug
-  message alone (core §8.5).
+- **Debug**: the debug-track event or sample that would corroborate
+  the assertion (`lasa-planning/plan/debug-track.md`). The debug
+  tracks are not specified on this branch, so the column is a note
+  for their return. An assertion passes on its wire effect and never
+  on a debug message alone.
 - **Tests**: `conformance:` names a test in this package that exercises the row from the wire. A SHOULD the implementation does not follow reports as `advisory`, not `fail`. The rest are names in the repo's unit and e2e corpus, unverified.
 - **Triage**: the step 3 sort, see the table at the end.
 
@@ -54,7 +57,7 @@ file together, and the test refuses the pair when they differ.*
 
 | Id | Assertion | Party | Obs | Debug | Tests | Triage |
 |---|---|---|---|---|---|---|
-| C-3.1-1 | The subscribe authorization table: owner (plus profile grants) for entity sinks, own client only for state and debug sinks, anyone for presence, the space only for sources | S | W | subscribe.rejected(unauthorized) | conformance: TestSinkOffering; TestAuthzMatrix, TestE2EUnauthorizedSink | closed |
+| C-3.1-1 | The subscribe authorization table: owner (plus profile grants) for entity sinks, own client only for state sinks, anyone for presence, the space only for sources | S | W | subscribe.rejected(unauthorized) | conformance: TestSinkOffering; TestAuthzMatrix, TestE2EUnauthorizedSink | closed |
 | C-3.1-2 | A client MAY announce only its own `source` namespaces. An out-of-binding subscribe or announce MUST be rejected | S | W | subscribe.rejected(unauthorized) |  | hostile client later |
 
 ### Core §3.2
@@ -463,13 +466,13 @@ Made while moving the inventory into the spec, 2026-09-03.
   emit and discard rules, the cursor atomicity and the no-store
   rule, the visibility termination and the re-subscribe, and the
   block's effect and its value encoding.
-- Reclassified X to W, per `plan/debug-track.md` §3: `P-4-1`,
+- Reclassified X to W, per `lasa-planning/plan/debug-track.md` §3: `P-4-1`,
   `P-4-3`, `P-4-4`, `P-5-1`, `P-6-11`, `P-6-14`, `P-7-2`. They are
   observable by an acoustic harness (publish a known tone, subscribe
   another sink, measure) and stay mapped to the server repo's engine
   tests until one exists.
 - Nothing was struck.
-- Lockstep (2026-09-03, `plan/lockstep.md`): `C-4.2-12` to `C-4.2-14`
+- Lockstep (2026-09-03, `lasa-planning/plan/lockstep.md`): `C-4.2-12` to `C-4.2-14`
   and `C-5.2-4` arrived with the spec text, the observer's in-step
   check closing the two sender rows from day one.
 - The polite-client pass (2026-09-03, later): 28 more rows closed
@@ -486,3 +489,8 @@ Made while moving the inventory into the spec, 2026-09-03.
   were re-keyed as `D-1-*` and `D-2-*`. The client track's rows
   `D-3-*` are new. This was the last free renumbering: nothing had
   been committed.
+- On 2026-12-08 `lasa-diagnostics.md` left the main branch ahead of
+  its implementation. Its 29 `D-*` rows are parked in
+  `matrix-diagnostics.md`, the core's note pointing to the debug
+  tracks is gone, and the totals above were recounted from the rows
+  that remain.
