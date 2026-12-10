@@ -443,7 +443,7 @@ function handleSetSinkTrack(cmd: SetSinkTrackCommand): void {
     formatKey: '',
     reasm: new SinkReassembler(cmd.redundancy ?? 0),
     // Straight into the SAB ring: no postMessage, no per-frame alloc.
-    concealer: new SinkConcealer(cmd.concealment ?? 'mirror', (pcm) => jbuf.write(pcm)),
+    concealer: new SinkConcealer(cmd.concealment ?? 'pitch', (pcm) => jbuf.write(pcm)),
     lastSeq: null,
     received: 0,
     gapEvents: 0,

@@ -60,11 +60,13 @@ export interface SinkPlayerOptions {
    */
   redundancy?: number;
   /**
-   * How a lost frame that could not be repaired is filled. `'mirror'`
-   * (default) continues the sound from the decoded frames either side
-   * of the gap; `'silence'` writes a silent frame. Either way a frame
-   * of the right length takes the lost one's place, so playout timing
-   * is unaffected.
+   * How a lost frame that could not be repaired is filled. `'pitch'`
+   * (default) repeats the sound before the gap at its own period, so
+   * a held note carries on in phase, and falls back to `'mirror'` when
+   * the sound has no clear period. `'mirror'` continues the sound by
+   * reflecting the decoded frames either side of the gap. `'silence'`
+   * writes a silent frame. In every case a frame of the right length
+   * takes the lost one's place, so playout timing is unaffected.
    */
   concealment?: ConcealmentMode;
   /** Advanced: override v4 jitter-buffer tuning, merged over the derived geometry. */
@@ -245,7 +247,7 @@ export class SinkPlayer {
       channelCount: options.channelCount ?? 2,
       writerFrameSamples: options.writerFrameSamples ?? DEFAULT_WRITER_FRAME,
       redundancy: options.redundancy ?? 0,
-      concealment: options.concealment ?? ('mirror' as ConcealmentMode),
+      concealment: options.concealment ?? ('pitch' as ConcealmentMode),
       debug: options.debug ?? false,
     };
 

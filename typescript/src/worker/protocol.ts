@@ -110,7 +110,7 @@ export interface SetSinkTrackCommand {
    * The caller composes the matching FEC floor into `jbufConfig.floor`.
    */
   redundancy?: number;
-  /** How a concealment frame is filled; absent = 'mirror'. */
+  /** How a concealment frame is filled; absent = 'pitch'. */
   concealment?: ConcealmentMode;
 }
 

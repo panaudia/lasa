@@ -3,9 +3,9 @@
 # Type Alias: ConcealmentMode
 
 ```ts
-type ConcealmentMode = "mirror" | "silence";
+type ConcealmentMode = "pitch" | "mirror" | "silence";
 ```
 
-Defined in: src/audio/sink-concealer.ts:44
+Defined in: [src/audio/sink-concealer.ts:57](https://github.com/panaudia/lasa/blob/main/typescript/src/audio/sink-concealer.ts#L57)
 
 How a given-up frame is filled.

@@ -2,7 +2,7 @@
 
 # Class: SinkPlayer
 
-Defined in: [src/audio/player.ts:149](https://github.com/panaudia/lasa/blob/main/typescript/src/audio/player.ts#L149)
+Defined in: [src/audio/player.ts:151](https://github.com/panaudia/lasa/blob/main/typescript/src/audio/player.ts#L151)
 
 Plays one sink track: the transport worker decodes into a shared
 jitter ring, and an `AudioWorklet` renders it. Obtain one from
@@ -17,7 +17,7 @@ jitter ring, and an `AudioWorklet` renders it. Obtain one from
 clearEvents(): void;
 ```
 
-Defined in: [src/audio/player.ts:218](https://github.com/panaudia/lasa/blob/main/typescript/src/audio/player.ts#L218)
+Defined in: [src/audio/player.ts:220](https://github.com/panaudia/lasa/blob/main/typescript/src/audio/player.ts#L220)
 
 Empties the event ring.
 
@@ -33,7 +33,7 @@ Empties the event ring.
 dispose(): Promise<void>;
 ```
 
-Defined in: [src/audio/player.ts:386](https://github.com/panaudia/lasa/blob/main/typescript/src/audio/player.ts#L386)
+Defined in: [src/audio/player.ts:388](https://github.com/panaudia/lasa/blob/main/typescript/src/audio/player.ts#L388)
 
 Stops playout and closes this player's `AudioContext`. Idempotent.
 
@@ -49,7 +49,7 @@ Stops playout and closes this player's `AudioContext`. Idempotent.
 getAudioGraphReport(): AudioGraphReport;
 ```
 
-Defined in: [src/audio/player.ts:354](https://github.com/panaudia/lasa/blob/main/typescript/src/audio/player.ts#L354)
+Defined in: [src/audio/player.ts:356](https://github.com/panaudia/lasa/blob/main/typescript/src/audio/player.ts#L356)
 
 Channel-count-relevant graph state (stereo diagnostics).
 
@@ -65,7 +65,7 @@ Channel-count-relevant graph state (stereo diagnostics).
 getDecoderConfig(frameDurationUs?): SinkAudioConfig;
 ```
 
-Defined in: [src/audio/player.ts:317](https://github.com/panaudia/lasa/blob/main/typescript/src/audio/player.ts#L317)
+Defined in: [src/audio/player.ts:319](https://github.com/panaudia/lasa/blob/main/typescript/src/audio/player.ts#L319)
 
 The decoder config the worker should use for this player's sink.
 
@@ -87,7 +87,7 @@ The decoder config the worker should use for this player's sink.
 getEvents(): PlayoutEvent[];
 ```
 
-Defined in: [src/audio/player.ts:213](https://github.com/panaudia/lasa/blob/main/typescript/src/audio/player.ts#L213)
+Defined in: [src/audio/player.ts:215](https://github.com/panaudia/lasa/blob/main/typescript/src/audio/player.ts#L215)
 
 Buffer discontinuities since the last [SinkPlayer.clearEvents](#clearevents), oldest first (bounded ring).
 
@@ -103,7 +103,7 @@ Buffer discontinuities since the last [SinkPlayer.clearEvents](#clearevents), ol
 getJitterStats(): JitterBufferSnapshot | null;
 ```
 
-Defined in: [src/audio/player.ts:344](https://github.com/panaudia/lasa/blob/main/typescript/src/audio/player.ts#L344)
+Defined in: [src/audio/player.ts:346](https://github.com/panaudia/lasa/blob/main/typescript/src/audio/player.ts#L346)
 
 Latest v4 jitter snapshot from the worklet, or null before the first.
 
@@ -119,7 +119,7 @@ Latest v4 jitter snapshot from the worklet, or null before the first.
 getProcessorError(): Error | null;
 ```
 
-Defined in: [src/audio/player.ts:208](https://github.com/panaudia/lasa/blob/main/typescript/src/audio/player.ts#L208)
+Defined in: [src/audio/player.ts:210](https://github.com/panaudia/lasa/blob/main/typescript/src/audio/player.ts#L210)
 
 Set once the worklet processor has thrown; the player renders silence from then on.
 
@@ -135,7 +135,7 @@ Set once the worklet processor has thrown; the player renders silence from then 
 getRingHandoff(): SinkRingHandoff;
 ```
 
-Defined in: [src/audio/player.ts:306](https://github.com/panaudia/lasa/blob/main/typescript/src/audio/player.ts#L306)
+Defined in: [src/audio/player.ts:308](https://github.com/panaudia/lasa/blob/main/typescript/src/audio/player.ts#L308)
 
 The shared ring + geometry for the worker's `setSinkTrack`.
 
@@ -151,7 +151,7 @@ The shared ring + geometry for the worker's `setSinkTrack`.
 getTapB(): StereoMeterReport | null;
 ```
 
-Defined in: [src/audio/player.ts:349](https://github.com/panaudia/lasa/blob/main/typescript/src/audio/player.ts#L349)
+Defined in: [src/audio/player.ts:351](https://github.com/panaudia/lasa/blob/main/typescript/src/audio/player.ts#L351)
 
 Latest Tap B window (stereo-ness of the rendered output), or null.
 
@@ -167,7 +167,7 @@ Latest Tap B window (stereo-ness of the rendered output), or null.
 getVolume(): number;
 ```
 
-Defined in: [src/audio/player.ts:339](https://github.com/panaudia/lasa/blob/main/typescript/src/audio/player.ts#L339)
+Defined in: [src/audio/player.ts:341](https://github.com/panaudia/lasa/blob/main/typescript/src/audio/player.ts#L341)
 
 Current output gain.
 
@@ -183,7 +183,7 @@ Current output gain.
 resume(): Promise<void>;
 ```
 
-Defined in: [src/audio/player.ts:327](https://github.com/panaudia/lasa/blob/main/typescript/src/audio/player.ts#L327)
+Defined in: [src/audio/player.ts:329](https://github.com/panaudia/lasa/blob/main/typescript/src/audio/player.ts#L329)
 
 Resume the AudioContext (autoplay policies suspend it pre-gesture).
 
@@ -199,7 +199,7 @@ Resume the AudioContext (autoplay policies suspend it pre-gesture).
 setStatsListener(listener): void;
 ```
 
-Defined in: [src/audio/player.ts:226](https://github.com/panaudia/lasa/blob/main/typescript/src/audio/player.ts#L226)
+Defined in: [src/audio/player.ts:228](https://github.com/panaudia/lasa/blob/main/typescript/src/audio/player.ts#L228)
 
 Per-window stats callback (latency harnesses; null to remove).
 Fires once per worklet stats window with its receipt timestamp.
@@ -222,7 +222,7 @@ Fires once per worklet stats window with its receipt timestamp.
 setVolume(volume): void;
 ```
 
-Defined in: [src/audio/player.ts:334](https://github.com/panaudia/lasa/blob/main/typescript/src/audio/player.ts#L334)
+Defined in: [src/audio/player.ts:336](https://github.com/panaudia/lasa/blob/main/typescript/src/audio/player.ts#L336)
 
 Output gain, 0 to 1 (linear).
 
@@ -244,7 +244,7 @@ Output gain, 0 to 1 (linear).
 static create(options?): Promise<SinkPlayer>;
 ```
 
-Defined in: [src/audio/player.ts:236](https://github.com/panaudia/lasa/blob/main/typescript/src/audio/player.ts#L236)
+Defined in: [src/audio/player.ts:238](https://github.com/panaudia/lasa/blob/main/typescript/src/audio/player.ts#L238)
 
 Builds the audio graph and the shared ring. Requires cross-origin
 isolation (the SDK's hard requirement) — throws otherwise. Must be

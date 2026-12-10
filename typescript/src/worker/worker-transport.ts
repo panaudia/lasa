@@ -210,7 +210,7 @@ export class WorkerTransport {
     sharedStorage: Float32Array,
     sharedWritePos: BigInt64Array,
     redundancy = 0,
-    concealment: ConcealmentMode = 'mirror'
+    concealment: ConcealmentMode = 'pitch'
   ): Promise<void> {
     await this.request((id) => ({
       type: 'setSinkTrack',

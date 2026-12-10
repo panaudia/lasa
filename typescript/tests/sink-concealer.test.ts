@@ -4,12 +4,17 @@
 // decoded frames ("mirror"), or is silence.
 
 import { describe, expect, it } from 'vitest';
-import { SinkConcealer, CONCEAL_FADE_FRAMES } from '../src/audio/sink-concealer.js';
+import {
+  SinkConcealer,
+  CONCEAL_FADE_FRAMES,
+  CONCEAL_HISTORY,
+  CONCEAL_OVERLAP,
+} from '../src/audio/sink-concealer.js';
 
 const N = 240; // 5 ms at 48 kHz
 
 /** Collects what the concealer writes, as copies. */
-function rig(mode: 'mirror' | 'silence' = 'mirror') {
+function rig(mode: 'pitch' | 'mirror' | 'silence' = 'mirror') {
   const written: Float32Array[] = [];
   const c = new SinkConcealer(mode, (pcm) => written.push(pcm.slice()));
   return { c, written };
@@ -205,5 +210,142 @@ describe('SinkConcealer', () => {
     c.conceal(2n);
     c.output(3n, scratch, 1);
     expect(written[1]![0]).toBeCloseTo(prevCopy[N - 1]!, 6);
+  });
+});
+
+// The pitch fill: the sound before the gap repeated at its own period,
+// so a held note carries on in phase. It needs 30 ms of history and a
+// clear period; without either it is the mirror fill.
+describe('SinkConcealer pitch fill', () => {
+  /** Plays frames 0..count-1 of a signal, loses `run` frames, then
+   * plays the frame after. Returns what was written for the gap, the
+   * frame after as written, and the true audio of both. */
+  function play(
+    mode: 'pitch' | 'mirror',
+    gen: (frame: number) => Float32Array,
+    channels: number,
+    count: number,
+    run = 1
+  ) {
+    const { c, written } = rig(mode);
+    for (let f = 0; f < count; f++) c.output(BigInt(f), gen(f), channels);
+    for (let j = 0; j < run; j++) c.conceal(BigInt(count + j));
+    const nextTrue = gen(count + run);
+    c.output(BigInt(count + run), nextTrue.slice(), channels);
+    const fills = written.slice(count, count + run);
+    const truth = Array.from({ length: run }, (_, j) => gen(count + j));
+    return { c, written, fills, next: written[count + run]!, truth, nextTrue, before: written[count - 1]! };
+  }
+
+  function maxErr(a: Float32Array, b: Float32Array): number {
+    let m = 0;
+    for (let i = 0; i < a.length; i++) m = Math.max(m, Math.abs(a[i]! - b[i]!));
+    return m;
+  }
+
+  /** Deterministic noise in -0.5..0.5. */
+  function noise(seed: number): (frame: number) => Float32Array {
+    return (frame) => {
+      let x = (seed + frame * 7919) >>> 0;
+      const f = new Float32Array(N);
+      for (let i = 0; i < N; i++) {
+        x = (Math.imul(x, 1664525) + 1013904223) >>> 0;
+        f[i] = x / 4294967296 - 0.5;
+      }
+      return f;
+    };
+  }
+
+  const tone = (frame: number) => sine(frame * N, 1, [440]);
+
+  it('continues a held note in phase across a lost frame', () => {
+    const pitch = play('pitch', tone, 1, 10);
+    const mirror = play('mirror', tone, 1, 10);
+    expect(pitch.c.pitched).toBe(1);
+    // Close to the audio that was lost (amplitude 0.5), and far closer
+    // than the mirror gets.
+    const ep = maxErr(pitch.fills[0]!, pitch.truth[0]!);
+    const em = maxErr(mirror.fills[0]!, mirror.truth[0]!);
+    expect(ep).toBeLessThan(0.03);
+    expect(ep).toBeLessThan(em / 5);
+    // The frame after the gap is itself where the fill hands over.
+    expect(maxErr(pitch.next, pitch.nextTrue)).toBeLessThan(0.03);
+  });
+
+  it('joins both neighbours with no step', () => {
+    const { before, fills, next } = play('pitch', tone, 1, 10);
+    const own = maxStep([...before, ...tone(10), ...tone(11)]);
+    expect(maxStep([...before, ...fills[0]!, ...next])).toBeLessThan(own * 1.5);
+  });
+
+  it('leaves the frame after the gap untouched past the hand-over', () => {
+    const { next, nextTrue } = play('pitch', tone, 1, 10);
+    expect(CONCEAL_OVERLAP).toBe(120);
+    expect(next.subarray(CONCEAL_OVERLAP)).toEqual(nextTrue.subarray(CONCEAL_OVERLAP));
+  });
+
+  it('continues each channel of a stereo pair with its own waveform', () => {
+    // The same note, quieter and later in the right ear.
+    const gen = (frame: number) => {
+      const f = new Float32Array(N * 2);
+      for (let i = 0; i < N; i++) {
+        const t = frame * N + i;
+        f[i * 2] = 0.5 * Math.sin((2 * Math.PI * 330 * t) / 48000);
+        f[i * 2 + 1] = 0.2 * Math.sin((2 * Math.PI * 330 * (t - 20)) / 48000);
+      }
+      return f;
+    };
+    const { c, fills, truth } = play('pitch', gen, 2, 10);
+    expect(c.pitched).toBe(1);
+    expect(maxErr(fills[0]!, truth[0]!)).toBeLessThan(0.03);
+  });
+
+  it('is the mirror fill when the sound has no clear period', () => {
+    const pitch = play('pitch', noise(1), 1, 10);
+    const mirror = play('mirror', noise(1), 1, 10);
+    expect(pitch.c.pitched).toBe(0);
+    expect(pitch.c.filled).toBe(1);
+    expect(pitch.fills[0]).toEqual(mirror.fills[0]);
+    expect(pitch.next).toEqual(pitch.nextTrue);
+  });
+
+  it('is the mirror fill until there is 30 ms of history', () => {
+    expect(CONCEAL_HISTORY).toBe(1440);
+    const pitch = play('pitch', tone, 1, 5); // 25 ms
+    const mirror = play('mirror', tone, 1, 5);
+    expect(pitch.c.pitched).toBe(0);
+    expect(pitch.fills[0]).toEqual(mirror.fills[0]);
+    expect(play('pitch', tone, 1, 6).c.pitched).toBe(1); // 30 ms
+  });
+
+  it('starts its history again when the frame shape changes', () => {
+    const { c, written } = rig('pitch');
+    for (let f = 0; f < 10; f++) c.output(BigInt(f), tone(f), 1);
+    c.conceal(10n);
+    c.output(11n, sine(11 * N, 2, [440, 440]), 2); // now stereo
+    expect(c.pitched).toBe(0);
+    expect(written[10]!.length).toBe(N * 2);
+    expect(written[10]![0]).toBe(0); // nothing usable before the gap: a fade in
+  });
+
+  it('fades a long run to silence', () => {
+    const { c, fills } = play('pitch', tone, 1, 10, 6);
+    expect(c.pitched).toBe(6);
+    expect(rms([...fills[0]!])).toBeGreaterThan(0.3);
+    expect(rms([...fills[1]!])).toBeGreaterThan(0.3);
+    expect(rms([...fills[2]!])).toBeLessThan(rms([...fills[1]!]));
+    expect(rms([...fills[4]!])).toBe(0);
+    expect(rms([...fills[5]!])).toBe(0);
+  });
+
+  it('uses fills as history for the next loss', () => {
+    const { c, written } = rig('pitch');
+    for (let f = 0; f < 10; f++) c.output(BigInt(f), tone(f), 1);
+    c.conceal(10n);
+    c.output(11n, tone(11), 1);
+    c.conceal(12n);
+    c.output(13n, tone(13), 1);
+    expect(c.pitched).toBe(2);
+    expect(maxErr(written[12]!, tone(12))).toBeLessThan(0.05);
   });
 });
