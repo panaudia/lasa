@@ -13,7 +13,9 @@ package server
 // declaration. NO CLOCK anywhere (design §1): release is arrival-
 // driven — frame n is recoverable only from packets n+1…n+7 (offset
 // ≤ 7), so the arrival of packet n+8 without a covering copy is proof
-// of unrecoverability. A total stall needs no timeout (nothing is
+// of unrecoverability. Given the entity's declared redundancy
+// (SetRedundancy) the proof comes sooner: no copy can sit further
+// ahead than the declaration. A total stall needs no timeout (nothing is
 // playing anyway); a resume flushes.
 //
 // The clean-network path holds zero state and allocates nothing: an
@@ -43,6 +45,26 @@ import (
 type Receiver interface {
 	Frame(seq uint64, pose *wire.Pose, audio []byte)
 	Lost(seq uint64, audioLikely bool)
+}
+
+// maxGiveUp is the give-up distance with no redundancy declaration to
+// go by: an offset can be at most 7 (§5.1), so packet n+8 without a
+// covering copy is proof that frame n is unrecoverable.
+const maxGiveUp = 8
+
+// reorderSlack is added to a declared redundancy to make the give-up
+// distance: one packet for the copy at the declared offset to arrive,
+// one more so a single reordered packet is not declared lost.
+const reorderSlack = 2
+
+// giveUpFor is the give-up distance for a declared maximum redundancy
+// offset (lasa-core.md §4.2): declared + reorderSlack, never more than
+// maxGiveUp.
+func giveUpFor(redundancy int) uint64 {
+	if redundancy < 0 {
+		redundancy = 0
+	}
+	return uint64(min(redundancy+reorderSlack, maxGiveUp))
 }
 
 // maxConcealRun caps consecutive Lost declarations per gap event
@@ -96,6 +118,11 @@ type Depacketizer struct {
 	scratch wire.MonoObjectScratch
 	pkt     wire.MonoObjectPacket
 
+	// giveUp is how far past a missing frame the stream must get
+	// before the frame is declared lost. maxGiveUp unless the entity's
+	// declared redundancy was given (SetRedundancy).
+	giveUp uint64
+
 	started      bool
 	nextSeq      uint64 // first undelivered seq
 	highest      uint64 // highest seq ever seen
@@ -110,8 +137,18 @@ type Depacketizer struct {
 
 // NewDepacketizer wraps r. The returned value implements EntityHandler.
 func NewDepacketizer(r Receiver) *Depacketizer {
-	return &Depacketizer{r: r}
+	return &Depacketizer{r: r, giveUp: maxGiveUp}
 }
+
+// SetRedundancy gives the depacketizer the entity's declared maximum
+// redundancy offset (lasa-core.md §4.2, 0 to 7). A sender MUST NOT use
+// a greater offset, so a missing frame cannot be repaired by a packet
+// further ahead than the declaration, and holding its successors any
+// longer only delays them: with nothing declared a lost packet would
+// otherwise hold the next seven frames for 40 ms and release eight at
+// once. The give-up distance becomes declared + 2 (one packet of
+// reordering tolerance), capped at 8. Call before the first packet.
+func (d *Depacketizer) SetRedundancy(redundancy int) { d.giveUp = giveUpFor(redundancy) }
 
 var _ EntityHandler = (*Depacketizer)(nil)
 
@@ -153,7 +190,7 @@ func (d *Depacketizer) WritePacket(seq uint64, payload []byte) {
 	// that may resolve old slots (the jump case), and running the
 	// release first guarantees the live window is ≤ 8 seqs wide when
 	// the ring is written — no cross-seq slot collisions, ever.
-	if d.pendingCount > 0 || d.highest >= d.nextSeq+8 {
+	if d.pendingCount > 0 || d.highest >= d.nextSeq+d.giveUp {
 		d.release()
 	}
 
@@ -235,8 +272,9 @@ func (d *Depacketizer) release() {
 			d.deliverHeld(h)
 			continue
 		}
-		if d.highest >= d.nextSeq+8 {
-			// No copy of nextSeq can ever arrive (offset ≤ 7).
+		if d.highest >= d.nextSeq+d.giveUp {
+			// No copy of nextSeq can arrive any more (offset ≤ the
+			// declaration, or ≤ 7 with none given).
 			if d.concealRun < maxConcealRun {
 				d.r.Lost(d.nextSeq, d.lastHadAudio)
 				d.c.lost.Add(1)

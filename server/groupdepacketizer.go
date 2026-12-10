@@ -12,6 +12,18 @@ package server
 // A dead member therefore costs per-channel concealment and then
 // silence, and never stalls its siblings.
 //
+// Given the set's declared redundancy (SetRedundancy) there is a third
+// release, own-track evidence, which is the single-track proof applied
+// per member: frame k also releases once every member missing from it
+// has itself delivered a packet at least declared + 2 frames later.
+// Each such member's packet k is then lost beyond repair, and holding
+// the whole set any longer only delays it. The two rules answer
+// different questions and keep different distances: own-track evidence
+// says a packet is LOST (a short wait, from the declaration), any-track
+// evidence says a member is TRAILING or DEAD (8, the pinned spread
+// allowance). A member that trails its siblings supplies no own-track
+// evidence, so it keeps its full allowance.
+//
 // Concurrency: every member handler is driven by the one receive
 // goroutine of the member's connection, and members are on one
 // connection by rule, so the ring is single-writer and takes no lock.
@@ -79,6 +91,14 @@ type GroupDepacketizer struct {
 	chans        []GroupChannel
 	members      []groupMember
 
+	// ownGiveUp is the own-track give-up distance (SetRedundancy);
+	// maxGiveUp means the rule is off, since own-track evidence at 8
+	// can never precede any-track evidence at 8. memHigh is each
+	// member's newest seq seen, valid once memSeen.
+	ownGiveUp uint64
+	memHigh   []uint64
+	memSeen   []bool
+
 	// maxSpread is the widest arrival spread seen: how many frames an
 	// arriving packet trailed the set's newest seq at that moment. In
 	// step it reads 0, and a member d frames behind reads d. It is the
@@ -94,6 +114,9 @@ type GroupDepacketizer struct {
 func NewGroupDepacketizer(n int, r GroupReceiver) *GroupDepacketizer {
 	g := &GroupDepacketizer{
 		r: r, n: n,
+		ownGiveUp:    maxGiveUp,
+		memHigh:      make([]uint64, n),
+		memSeen:      make([]bool, n),
 		concealRun:   make([]int, n),
 		lastHadAudio: make([]bool, n),
 		chans:        make([]GroupChannel, n),
@@ -108,6 +131,12 @@ func NewGroupDepacketizer(n int, r GroupReceiver) *GroupDepacketizer {
 	}
 	return g
 }
+
+// SetRedundancy gives the group the set's declared maximum redundancy
+// offset (lasa-core.md §4.2: the highest any member declares) and
+// turns on own-track evidence at declared + 2, capped at 8. The
+// any-track rule stays at 8. Call before the first packet.
+func (g *GroupDepacketizer) SetRedundancy(redundancy int) { g.ownGiveUp = giveUpFor(redundancy) }
 
 // Member returns member i's EntityHandler: the thin alias the shell
 // hands each entity's ingress to.
@@ -173,8 +202,13 @@ func (g *GroupDepacketizer) write(i int, seq uint64, payload []byte) {
 	if seq > g.highest {
 		g.highest = seq
 	}
+	if !g.memSeen[i] || seq > g.memHigh[i] {
+		g.memSeen[i], g.memHigh[i] = true, seq
+	}
 	g.noteSpread(seq)
-	if g.pendingCount > 0 || g.highest >= g.nextSeq+8 {
+	// ownGiveUp ≤ maxGiveUp, and no member's own seq exceeds highest,
+	// so this is the earliest either release rule can fire.
+	if g.pendingCount > 0 || g.highest >= g.nextSeq+g.ownGiveUp {
 		g.release()
 	}
 	if seq < g.nextSeq {
@@ -233,8 +267,10 @@ func (g *GroupDepacketizer) store(s *groupSlot, i int, h groupHeld, pose *wire.P
 }
 
 // release advances nextSeq as far as evidence allows: a frame every
-// member delivered, or, once the set's highest seq is 8 past it, a
-// frame delivered with its absent members declared lost.
+// member delivered, or a frame delivered with its absent members
+// declared lost, once the set's highest seq is 8 past it (any-track
+// evidence) or every absent member's own packets are ownGiveUp past it
+// (own-track evidence).
 func (g *GroupDepacketizer) release() {
 	for {
 		s := &g.pending[g.nextSeq%depacketizerWindow]
@@ -242,7 +278,7 @@ func (g *GroupDepacketizer) release() {
 		switch {
 		case full && s.present == g.n:
 			g.deliver(s)
-		case g.highest >= g.nextSeq+8:
+		case g.highest >= g.nextSeq+maxGiveUp || g.ownProof(s, full):
 			if full {
 				g.deliver(s)
 				continue
@@ -259,6 +295,25 @@ func (g *GroupDepacketizer) release() {
 			return
 		}
 	}
+}
+
+// ownProof reports whether every member missing from frame nextSeq has
+// itself delivered a packet at least ownGiveUp frames later, which
+// proves each one's packet lost beyond repair. A member not yet heard
+// from, or trailing, gives no such proof.
+func (g *GroupDepacketizer) ownProof(s *groupSlot, full bool) bool {
+	if g.ownGiveUp >= maxGiveUp {
+		return false
+	}
+	for i := range g.memHigh {
+		if full && s.ch[i].valid {
+			continue
+		}
+		if !g.memSeen[i] || g.memHigh[i] < g.nextSeq+g.ownGiveUp {
+			return false
+		}
+	}
+	return true
 }
 
 func (g *GroupDepacketizer) deliver(s *groupSlot) {
