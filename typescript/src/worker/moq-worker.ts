@@ -26,6 +26,7 @@ import { connectionConfigParam } from '../lasa/setup.js';
 import { encodeMonoObjectInto, parseSink } from '../lasa/wire.js';
 import { UplinkSequencer } from '../lasa/uplink.js';
 import { SinkReassembler } from '../audio/sink-reassembler.js';
+import { SinkConcealer } from '../audio/sink-concealer.js';
 import { JitterBufferCore } from '../audio/jitter-buffer-core.js';
 import { CaptureRing } from '../audio/capture-ring.js';
 import { CaptureEncoder, type EncodedChunkLike, type FrameEncoder } from '../audio/capture-encoder.js';
@@ -147,14 +148,18 @@ interface SinkTrack {
   jbuf: JitterBufferCore;
   frameDurationUs: number;
   formatKey: string;
-  // Sink-FEC reassembler (null unless the entity declared redundancy):
-  // sits in front of the decoder, per (MoQ session, track) instance.
-  reasm: SinkReassembler | null;
-  // Concealment frames awaiting their slot in the ring. Decode is
-  // async, so a give-up's zero frame cannot be written directly — it
-  // would land ahead of decoder outputs already in flight. It queues
-  // here and flushes in the output callback, ordered by timestamp.
-  pendingConceal: bigint[];
+  // Sink reassembler: sits in front of the decoder on every sink
+  // track, per (MoQ session, track) instance. With redundancy declared
+  // it repairs from the redundant copies; with none (lag 0) it still
+  // turns every lost frame into a concealment, so the jitter buffer
+  // never sees a hole (finding F5: a hole reads as a slow sender and
+  // is repaid with inserts).
+  reasm: SinkReassembler;
+  // Fills the frames the reassembler gave up on, between the decoder's
+  // output and the ring. Decode is async, so a fill cannot be written
+  // at give-up: it would land ahead of decoder outputs already in
+  // flight. The concealer holds it until the next output.
+  concealer: SinkConcealer;
   // Ingress health (posted periodically as 'sinkIngress').
   lastSeq: bigint | null;
   received: number;
@@ -172,7 +177,6 @@ const sinkTracks = new Map<number, SinkTrack>();
 let copyPath: 'f32' | 'f32-planar' | null = null;
 let decodePcm = new Float32Array(0); // grow-on-demand decode scratch
 let planarScratch = new Float32Array(0);
-let zeroPcm = new Float32Array(0); // grow-on-demand all-zero concealment scratch (never written)
 
 /**
  * Copy one decoded AudioData into `pcm` as interleaved f32, preferring
@@ -390,8 +394,8 @@ function feedDecoder(trackAlias: number, sink: SinkTrack, seq: bigint, data: Uin
   }
 }
 
-/** Parse one sink datagram and feed its Opus payload to the decoder —
- * through the FEC reassembler when redundancy is declared. */
+/** Parse one sink datagram and feed its Opus payload to the decoder,
+ * through the reassembler. */
 function decodeSinkDatagram(trackAlias: number, sink: SinkTrack, seq: bigint, payload: Uint8Array): void {
   let pkt;
   try {
@@ -414,18 +418,14 @@ function decodeSinkDatagram(trackAlias: number, sink: SinkTrack, seq: bigint, pa
     }
   }
   if (sink.lastSeq === null || seq > sink.lastSeq) sink.lastSeq = seq;
-  if (sink.reasm) {
-    const red = pkt.redundancy;
-    for (const e of sink.reasm.push(seq, pkt.audio, red?.offset ?? 0, red?.audio ?? null)) {
-      if (e.audio === null) {
-        sink.pendingConceal.push(e.seq); // written in the output callback, in order
-      } else {
-        feedDecoder(trackAlias, sink, e.seq, e.audio);
-      }
+  const red = pkt.redundancy;
+  for (const e of sink.reasm.push(seq, pkt.audio, red?.offset ?? 0, red?.audio ?? null)) {
+    if (e.audio === null) {
+      sink.concealer.conceal(e.seq); // written in the output callback, in order
+    } else {
+      feedDecoder(trackAlias, sink, e.seq, e.audio);
     }
-    return;
   }
-  feedDecoder(trackAlias, sink, seq, pkt.audio);
 }
 
 function handleSetSinkTrack(cmd: SetSinkTrackCommand): void {
@@ -441,8 +441,9 @@ function handleSetSinkTrack(cmd: SetSinkTrackCommand): void {
     jbuf,
     frameDurationUs: cmd.decoderConfig.frameDurationUs,
     formatKey: '',
-    reasm: (cmd.redundancy ?? 0) > 0 ? new SinkReassembler(cmd.redundancy!) : null,
-    pendingConceal: [],
+    reasm: new SinkReassembler(cmd.redundancy ?? 0),
+    // Straight into the SAB ring: no postMessage, no per-frame alloc.
+    concealer: new SinkConcealer(cmd.concealment ?? 'mirror', (pcm) => jbuf.write(pcm)),
     lastSeq: null,
     received: 0,
     gapEvents: 0,
@@ -460,9 +461,9 @@ function handleSetSinkTrack(cmd: SetSinkTrackCommand): void {
         lostFrames: t.lostFrames,
         reordered: t.reordered,
         decodeErrors: t.decodeErrors,
-        fecRepaired: t.reasm?.repaired ?? 0,
-        fecConcealed: t.reasm?.concealed ?? 0,
-        fecSkipped: t.reasm?.skipped ?? 0,
+        fecRepaired: t.reasm.repaired,
+        fecConcealed: t.reasm.concealed,
+        fecSkipped: t.reasm.skipped,
       });
     }, 2000),
     decoder: new AudioDecoder({
@@ -471,22 +472,13 @@ function handleSetSinkTrack(cmd: SetSinkTrackCommand): void {
           const frames = audioData.numberOfFrames;
           const channels = audioData.numberOfChannels;
           const need = frames * channels;
-          // Concealment frames due before this output flush first:
-          // zero-content frames for positions the reassembler gave up
-          // on (F5). Sequenced here — decode is async, so writing them
-          // at push time would land them ahead of outputs in flight.
-          if (track.pendingConceal.length > 0) {
-            const outSeq = BigInt(Math.round(audioData.timestamp / track.frameDurationUs));
-            while (track.pendingConceal.length > 0 && track.pendingConceal[0]! < outSeq) {
-              track.pendingConceal.shift();
-              if (zeroPcm.length < need) zeroPcm = new Float32Array(need);
-              jbuf.write(zeroPcm.subarray(0, need));
-            }
-          }
           if (decodePcm.length < need) decodePcm = new Float32Array(need); // grow only
           const pcm = decodePcm.subarray(0, need);
           copyDecoded(audioData, pcm, frames, channels);
-          jbuf.write(pcm); // straight into the SAB ring — no postMessage, no per-frame alloc
+          // Fills for the positions the reassembler gave up on before
+          // this frame go into the ring first, then the frame.
+          const outSeq = BigInt(Math.round(audioData.timestamp / track.frameDurationUs));
+          track.concealer.output(outSeq, pcm, channels);
 
           // Format watch (emits on change only): decode-layer mono
           // collapse / sample-rate surprises show up right here.

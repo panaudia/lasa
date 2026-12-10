@@ -6,7 +6,7 @@
 type SinkStatsListener = (snapshot, tapB, atMs) => void;
 ```
 
-Defined in: [src/audio/player.ts:112](https://github.com/panaudia/lasa/blob/main/typescript/src/audio/player.ts#L112)
+Defined in: [src/audio/player.ts:123](https://github.com/panaudia/lasa/blob/main/typescript/src/audio/player.ts#L123)
 
 ## Parameters
 

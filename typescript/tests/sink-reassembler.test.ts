@@ -82,3 +82,65 @@ describe('sink-reassembler fixture replay (lockstep with Go)', () => {
     });
   }
 });
+
+// No redundancy declared (lag 0). Ports of the Go reference's lag-0
+// tests (panaudia-bridge bridge/reassembler_test.go): the worker runs
+// the reassembler on every sink track, so a lost frame is always
+// noticed and concealed in place, never passed to the jitter buffer as
+// a hole (finding F5).
+describe('sink-reassembler with no redundancy declared (lag 0)', () => {
+  const pay = new Uint8Array([1, 2, 3]);
+  type Want = [number, boolean]; // [seq, concealed]
+  function push(ra: SinkReassembler, seq: number): Want[] {
+    return ra.push(BigInt(seq), pay, 0, null).map((e) => [Number(e.seq), e.audio === null] as Want);
+  }
+
+  it('conceals a lost frame when the packet two ahead proves it', () => {
+    const ra = new SinkReassembler(0);
+    for (let seq = 0; seq < 5; seq++) expect(push(ra, seq)).toEqual([[seq, false]]);
+    expect(push(ra, 6)).toEqual([]); // 5 might only be reordered: 6 is held
+    expect(push(ra, 7)).toEqual([
+      [5, true],
+      [6, false],
+      [7, false],
+    ]);
+    expect(push(ra, 8)).toEqual([[8, false]]); // back on the fast path
+    expect(push(ra, 5)).toEqual([]); // the real 5, late: never delivered twice
+    expect([ra.concealed, ra.stale, ra.repaired, ra.skipped]).toEqual([1, 1, 0, 0]);
+  });
+
+  it('tolerates one packet of reordering', () => {
+    const ra = new SinkReassembler(0);
+    expect(push(ra, 0)).toEqual([[0, false]]);
+    expect(push(ra, 2)).toEqual([]);
+    expect(push(ra, 1)).toEqual([
+      [1, false],
+      [2, false],
+    ]);
+    expect([ra.concealed, ra.stale]).toEqual([0, 0]);
+  });
+
+  it('skips an outage in one step and conceals only its last frame', () => {
+    const ra = new SinkReassembler(0);
+    expect(push(ra, 0)).toEqual([[0, false]]);
+    expect(push(ra, 21)).toEqual([]); // 1..19 provably dead: one skip
+    expect(ra.skipped).toBe(19);
+    expect(push(ra, 22)).toEqual([
+      [20, true],
+      [21, false],
+      [22, false],
+    ]);
+    expect([ra.concealed, ra.skipped]).toEqual([1, 19]);
+  });
+
+  it('conceals a run of two as two frames in order', () => {
+    const ra = new SinkReassembler(0);
+    expect(push(ra, 0)).toEqual([[0, false]]);
+    expect(push(ra, 3)).toEqual([[1, true]]); // 1 proven dead, 2 not yet
+    expect(push(ra, 4)).toEqual([
+      [2, true],
+      [3, false],
+      [4, false],
+    ]);
+  });
+});

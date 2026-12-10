@@ -440,7 +440,8 @@ export class LasaClient {
         ring.jbufConfig,
         ring.sharedStorage,
         ring.sharedWritePos,
-        ring.redundancy
+        ring.redundancy,
+        ring.concealment
       );
       this.sinkPlayers.set(entityId, { player, trackAlias });
       await player.resume();

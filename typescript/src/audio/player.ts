@@ -27,6 +27,7 @@ import {
   type JitterBufferSnapshot,
 } from './jitter-buffer-core.js';
 import type { StereoMeterReport } from './stereo-meter-core.js';
+import type { ConcealmentMode } from './sink-concealer.js';
 import type { SinkAudioConfig } from '../worker/protocol.js';
 
 /** The AudioWorklet render quantum (frames per process() call) — fixed by the spec. */
@@ -54,10 +55,18 @@ export interface SinkPlayerOptions {
    * The entity's declared maximum redundancy offset 0–7 (lasa-core.md
    * §4.2) — the request that the Space emit repeats on this sink
    * track. > 0 composes the FEC floor into the playout buffer (floors
-   * compose by max) and puts the worker's reassembler in front of the
-   * decoder. Default 0 (no FEC).
+   * compose by max) and lets the worker's reassembler repair lost
+   * frames from the repeats. Default 0 (no FEC).
    */
   redundancy?: number;
+  /**
+   * How a lost frame that could not be repaired is filled. `'mirror'`
+   * (default) continues the sound from the decoded frames either side
+   * of the gap; `'silence'` writes a silent frame. Either way a frame
+   * of the right length takes the lost one's place, so playout timing
+   * is unaffected.
+   */
+  concealment?: ConcealmentMode;
   /** Advanced: override v4 jitter-buffer tuning, merged over the derived geometry. */
   jitterConfig?: Partial<JitterBufferCoreConfig>;
   /**
@@ -75,8 +84,10 @@ export interface SinkRingHandoff {
   jbufConfig: JitterBufferCoreConfig;
   sharedStorage: Float32Array;
   sharedWritePos: BigInt64Array;
-  /** Declared max redundancy offset — the worker's reassembler switch. */
+  /** Declared max redundancy offset, for the worker's reassembler. */
   redundancy: number;
+  /** The fill for frames the reassembler gives up on. */
+  concealment: ConcealmentMode;
 }
 
 /**
@@ -151,7 +162,7 @@ export class SinkPlayer {
     private readonly sharedStorage: Float32Array,
     private readonly sharedWritePos: BigInt64Array,
     private readonly opts: Required<
-      Pick<SinkPlayerOptions, 'sampleRate' | 'channelCount' | 'writerFrameSamples' | 'redundancy' | 'debug'>
+      Pick<SinkPlayerOptions, 'sampleRate' | 'channelCount' | 'writerFrameSamples' | 'redundancy' | 'concealment' | 'debug'>
     >
   ) {
     // A throw inside the processor leaves the node permanently silent with
@@ -234,6 +245,7 @@ export class SinkPlayer {
       channelCount: options.channelCount ?? 2,
       writerFrameSamples: options.writerFrameSamples ?? DEFAULT_WRITER_FRAME,
       redundancy: options.redundancy ?? 0,
+      concealment: options.concealment ?? ('mirror' as ConcealmentMode),
       debug: options.debug ?? false,
     };
 
@@ -297,6 +309,7 @@ export class SinkPlayer {
       sharedStorage: this.sharedStorage,
       sharedWritePos: this.sharedWritePos,
       redundancy: this.opts.redundancy,
+      concealment: this.opts.concealment,
     };
   }
 

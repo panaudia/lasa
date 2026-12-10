@@ -115,6 +115,8 @@ export {
   type Cursor,
 } from './lasa/statewire.js';
 
+export { type ConcealmentMode } from './audio/sink-concealer.js';
+
 export {
   SinkPlayer,
   type SinkPlayerOptions,

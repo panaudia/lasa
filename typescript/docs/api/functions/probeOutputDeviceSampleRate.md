@@ -6,7 +6,7 @@
 function probeOutputDeviceSampleRate(): Promise<number | null>;
 ```
 
-Defined in: [src/audio/player.ts:423](https://github.com/panaudia/lasa/blob/main/typescript/src/audio/player.ts#L423)
+Defined in: [src/audio/player.ts:436](https://github.com/panaudia/lasa/blob/main/typescript/src/audio/player.ts#L436)
 
 Probe the OUTPUT device's native sample rate (ported from the old
 SDK's stereo-diagnostics).

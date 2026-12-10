@@ -25,6 +25,7 @@ import type { CaptureHandoff } from '../audio/capture.js';
 import type { LasaConnectionConfig } from '../lasa/setup.js';
 import type { MonoObjectPacket } from '../lasa/wire.js';
 import type { JitterBufferCoreConfig } from '../audio/jitter-buffer-core.js';
+import type { ConcealmentMode } from '../audio/sink-concealer.js';
 
 /** The minimal Worker surface we use (real Worker, or a test fake). */
 export interface WorkerPortLike {
@@ -208,7 +209,8 @@ export class WorkerTransport {
     jbufConfig: JitterBufferCoreConfig,
     sharedStorage: Float32Array,
     sharedWritePos: BigInt64Array,
-    redundancy = 0
+    redundancy = 0,
+    concealment: ConcealmentMode = 'mirror'
   ): Promise<void> {
     await this.request((id) => ({
       type: 'setSinkTrack',
@@ -219,6 +221,7 @@ export class WorkerTransport {
       sharedStorage,
       sharedWritePos,
       redundancy,
+      concealment,
     }));
   }
 

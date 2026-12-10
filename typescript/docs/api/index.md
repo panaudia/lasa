@@ -79,6 +79,7 @@ are not exported here and are reachable only by deep import.
 ## Type Aliases
 
 - [BaseValue](type-aliases/BaseValue.md)
+- [ConcealmentMode](type-aliases/ConcealmentMode.md)
 - [EulerOrder](type-aliases/EulerOrder.md)
 - [MicrophoneType](type-aliases/MicrophoneType.md)
 - [PresenceHandler](type-aliases/PresenceHandler.md)

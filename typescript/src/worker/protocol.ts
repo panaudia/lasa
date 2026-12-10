@@ -18,6 +18,7 @@
 import type { LasaConnectionConfig } from '../lasa/setup.js';
 import type { MonoObjectPacket } from '../lasa/wire.js';
 import type { JitterBufferCoreConfig } from '../audio/jitter-buffer-core.js';
+import type { ConcealmentMode } from '../audio/sink-concealer.js';
 
 /** A subscribe/setup parameter in transferable form. */
 export interface WireKvp {
@@ -102,12 +103,15 @@ export interface SetSinkTrackCommand {
   sharedWritePos: BigInt64Array;
   /**
    * The entity's declared redundancy (max offset 0–7, lasa-core.md
-   * §4.2). > 0 puts the FEC reassembler in front of the decoder:
-   * lost frames repair from redundant copies, unrepairable ones become
-   * zero-content concealment frames.
+   * §4.2); absent = 0. The reassembler is in front of the decoder
+   * either way: above 0, lost frames repair from redundant copies; a
+   * frame that cannot be repaired (every lost frame, at 0) becomes a
+   * concealment frame.
    * The caller composes the matching FEC floor into `jbufConfig.floor`.
    */
   redundancy?: number;
+  /** How a concealment frame is filled; absent = 'mirror'. */
+  concealment?: ConcealmentMode;
 }
 
 /** Stop decoding a sink alias (its datagrams forward to main again). */
@@ -338,9 +342,9 @@ export interface SinkIngressEvent {
   /** Datagrams that arrived with seq below the highest seen (late/reordered — fed to the decoder anyway). */
   reordered: number;
   decodeErrors: number;
-  /** Sink-FEC reassembler outcomes (0 unless redundancy was declared):
-   * frames recovered from redundant copies, zero-content concealments
-   * at give-up, and freeze-sized holes skipped to the buffer. */
+  /** Sink reassembler outcomes: frames recovered from redundant copies
+   * (0 unless redundancy was declared), frames concealed at give-up,
+   * and freeze-sized holes skipped to the buffer. */
   fecRepaired: number;
   fecConcealed: number;
   fecSkipped: number;
